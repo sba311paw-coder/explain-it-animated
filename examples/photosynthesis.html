@@ -1,0 +1,415 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How photosynthesis works</title>
+<meta name="claude:search" content="An interactive explainer of photosynthesis that zooms from a leaf into its cells, a chloroplast and the light-catching machinery, step by step. A switch picks young learners, middle school, high school or undergrad. A leaf lab lets you change light, carbon dioxide and water and watch how fast sugar and oxygen are made, with a rate graph at higher levels.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1117);--ink:light-dark(#14161a,#eef0f4);--soft:light-dark(#5b6170,#a3a9b8);
+ --line:light-dark(#e3e5ea,#262b36);--panel:light-dark(#f4f6fa,#161a23);--blue:light-dark(#2346ff,#6f86ff);
+ --sun:light-dark(#d9640a,#ff9a4d);--co2:light-dark(#7a808c,#aab0bc);--water:light-dark(#1f6fe0,#5aa2ff);--o2:light-dark(#8a3fd1,#c08bff);
+ --sugar:light-dark(#a36a00,#f2b636);--leaf:light-dark(#3f9a4a,#3c8f46);--leafEdge:light-dark(#2b6e33,#6cc477);--leafDark:light-dark(#2f7a39,#2a6a33);
+ --stroma:light-dark(#d9f0d6,#1d3a22);--lumen:light-dark(#eef7ec,#15261a);--mem:light-dark(#b9dcb3,#2f5a36);--disc:light-dark(#4caa58,#4fb35c);
+ --soil:light-dark(#8a6a4a,#5b4632);--cellw:light-dark(#e8f5e5,#18291c);--cplx:light-dark(#9fb8e8,#3b4f7a);
+ --red:light-dark(#d62828,#ff5c5c);--violet:light-dark(#2b4bd6,#6f86ff);--green:light-dark(#2e9d43,#55d06c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{margin:0 0 4px;font-size:1.9rem;line-height:1.2}
+h2{font-size:1.2rem;margin:0 0 8px}
+#lede{margin:0 0 14px;color:var(--soft);max-width:60ch}
+.lvrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.lvrow b{margin-right:4px}
+button{font:inherit;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
+#pic{width:100%;height:auto;display:block;border-radius:10px}
+#here{font-size:.95rem;color:var(--soft);margin:8px 0 0}
+#key{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95rem}
+#key li{display:flex;gap:6px;align-items:center}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:.85rem;flex:none}
+#cap{font-size:1.1rem;margin:10px 0 8px;min-height:3em}
+.turn{color:var(--sun);font-weight:700}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#bar{display:flex;gap:4px;flex:1;min-width:180px}
+#bar button{flex:1;min-height:40px;padding:0;border:0;background:transparent;position:relative}
+#bar button::after{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:var(--line)}
+#bar button.done::after{background:var(--soft)}
+#bar button.now::after{background:var(--blue)}
+#recap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+#recap button{text-align:left;min-height:56px;font-size:.9rem}
+#recap button span{display:block;color:var(--soft);font-size:.8rem}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.9rem;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.lab{grid-template-columns:1fr}}
+label{display:block;margin:10px 0 2px;font-weight:600}
+input[type=range]{width:100%;min-height:40px}
+.bgroup{display:flex;gap:6px;flex-wrap:wrap}
+#meter{height:18px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 10px}
+#meterFill{height:100%;width:0;background:var(--sugar)}
+#read p{margin:4px 0}
+#read .big{font-size:1.3rem;font-weight:700}
+#graph{width:100%;height:220px;display:block}
+#say{font-size:1.05rem;margin:12px 0}
+#facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+#facts div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#facts b{display:block}
+#foot{color:var(--soft);font-size:.9rem;margin-top:16px}
+/* svg classes */
+.sun{fill:var(--sun)}.soil{fill:var(--soil)}.stem{stroke:var(--leaf);stroke-width:7}
+.leaf{fill:var(--leaf);stroke:var(--leafEdge);stroke-width:2}.vein{stroke:var(--leafEdge);stroke-width:2;fill:none}
+.stoma{fill:var(--leafDark);stroke:var(--ink);stroke-width:1}
+.cellw{fill:var(--cellw);stroke:var(--leafEdge);stroke-width:2}.chl{fill:var(--disc);stroke:var(--leafEdge);stroke-width:1}
+.env{fill:var(--leafDark);stroke:var(--leafEdge);stroke-width:3}.stroma{fill:var(--stroma)}.lumen{fill:var(--lumen)}
+.disc{fill:var(--disc);stroke:var(--leafEdge);stroke-width:1.5}.lam{stroke:var(--disc);stroke-width:6;fill:none}
+.mem{fill:var(--mem)}.head{fill:var(--leafEdge);opacity:.5}.rc{fill:var(--sun)}
+.cplx{fill:var(--cplx);stroke:var(--ink);stroke-width:1}.carr{fill:var(--cplx);stroke:var(--ink);stroke-width:1}
+.frame{fill:none;stroke:var(--ink);stroke-width:1.5}.focus{fill:none;stroke:var(--ink);stroke-width:2}
+.zl{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
+.lead{stroke:var(--ink);stroke-width:1.5}.badge{fill:var(--ink)}.badgeT{fill:var(--bg);font:700 14px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.cyc{fill:none;stroke:var(--sun);stroke-width:2;stroke-dasharray:6 5}
+.t-co2{fill:var(--co2)}.t-water{fill:var(--water)}.t-o2{fill:var(--o2)}.t-sugar{fill:var(--sugar)}.t-carr{fill:var(--sun)}
+.t-e{fill:var(--ink)}.t-h{fill:var(--soft)}
+.r-sun{stroke:var(--sun)}.r-red{stroke:var(--red)}.r-blue{stroke:var(--violet)}.r-green{stroke:var(--green)}
+.ray{stroke-width:3;stroke-linecap:round}
+.glow{stroke:var(--sun);stroke-width:4;cursor:pointer;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{stroke-width:7}}
+@media (prefers-reduced-motion:reduce){.glow{animation:none;stroke-width:6}}
+</style>
+<main>
+<h1>How photosynthesis works</h1>
+<p id="lede"></p>
+<div class="lvrow" role="group" aria-label="Who is this for"><b>Who is this for?</b><span id="levels" class="bgroup"></span></div>
+
+<section class="card" aria-labelledby="tourH">
+ <h2 id="tourH">The tour: a leaf on a sunny day</h2>
+ <svg id="pic" viewBox="0 0 640 400" role="img" aria-label=""></svg>
+ <p id="here"></p>
+ <ol id="key"></ol>
+ <p id="cap" aria-live="polite"></p>
+ <div class="ctl">
+  <button id="back" aria-label="Back one step">&#9664; Back</button>
+  <button id="play" aria-label="Play">&#9654; Play</button>
+  <button id="next" aria-label="Next step">Next &#9654;</button>
+  <div id="bar" role="group" aria-label="Steps"></div>
+  <button id="speak" hidden aria-pressed="false">Read aloud: off</button>
+ </div>
+ <div class="legend" id="legend">
+  <span><i style="background:var(--sun)"></i>energy (light<span data-lv="h u">, ATP and NADPH</span>)</span>
+  <span><i style="background:var(--co2)"></i>carbon dioxide</span>
+  <span><i style="background:var(--water)"></i>water</span>
+  <span><i style="background:var(--o2)"></i>oxygen</span>
+  <span><i style="background:var(--sugar);border-radius:2px"></i>sugar</span>
+  <span data-lv="u"><i style="background:var(--ink)"></i>electron</span>
+  <span data-lv="u"><i style="background:var(--soft)"></i>H⁺ (proton)</span>
+ </div>
+ <div id="recapBox" hidden><h2 style="margin-top:14px">Recap</h2><div id="recap"></div></div>
+</section>
+
+<section class="card" aria-labelledby="labH">
+ <h2 id="labH">Leaf lab</h2>
+ <div class="lab">
+  <div>
+   <div data-lv="y"><label id="sunL">How sunny is it?</label><div class="bgroup" id="sunBtns" role="group" aria-labelledby="sunL"></div></div>
+   <div data-lv="m h u"><label for="light">Light: <span id="lightV"></span></label><input id="light" type="range" min="0" max="100" step="1"></div>
+   <div data-lv="m h u"><label for="co2">Carbon dioxide in the air: <span id="co2V"></span></label><input id="co2" type="range" min="150" max="1200" step="10"></div>
+   <label id="waterL">Does the plant have water?</label><div class="bgroup" id="waterBtns" role="group" aria-labelledby="waterL"></div>
+  </div>
+  <div>
+   <div id="meter" aria-hidden="true"><div id="meterFill"></div></div>
+   <div id="read" aria-live="polite"></div>
+   <canvas id="graph" data-lv="h u" width="520" height="220" aria-label="Graph of photosynthesis rate against light"></canvas>
+  </div>
+ </div>
+ <p id="say"></p>
+</section>
+
+<div id="facts"></div>
+<div id="foot"></div>
+</main>
+<script>
+{
+/* ---------- the one true model (gross photosynthesis of a C3 leaf, per m² of leaf) ---------- */
+const P={phi:0.05,theta:0.7,Asat:50,Kc:400,dry:0.1,fullSun:2000,Mco2:44.01,Mh2o:18.015,Mglc:180.156,Mo2:31.998};
+function Am(C,wet){const Ce=wet?C:C*P.dry;return P.Asat*Ce/(Ce+P.Kc)}          // CO2-limited ceiling, µmol CO2 m⁻² s⁻¹
+function rate(I,C,wet){ // non-rectangular hyperbola: θA² − (φI+Am)A + φI·Am = 0, smaller root
+  const a=P.phi*I,b=Am(C,wet),s=a+b; if(a<=0||b<=0) return 0;
+  return (s-Math.sqrt(Math.max(0,s*s-4*P.theta*a*b)))/(2*P.theta);}
+function limit(I,C,wet){ if(I<=0) return 'dark'; if(P.phi*I<Am(C,wet)) return 'light'; return wet?'co2':'water';}
+function perHour(A){const molCO2=A*3600e-6;return{co2:molCO2*P.Mco2,o2:molCO2*P.Mo2,sugar:molCO2/6*P.Mglc,water:molCO2*P.Mh2o}} // grams per m² per hour, net equation
+/* zoom ladder: rough sizes in metres */
+const RUNG=[{m:0.1},{m:1e-4},{m:5e-6},{m:5e-7},{m:2e-8}];
+
+/* ---------- pictures for each rung (local 560 × 260) ---------- */
+const DRAW=[
+ ()=>`<circle class="sun" cx="60" cy="50" r="26"/><rect class="soil" x="0" y="240" width="560" height="20"/>
+  <line class="stem" x1="300" y1="164" x2="300" y2="242"/>
+  <path class="leaf" d="M150,150 Q300,40 470,110 Q320,200 150,150Z"/><path class="vein" d="M150,150 L470,110 M250,137 L300,105 M350,124 L395,98 M250,137 L285,158 M350,124 L380,146"/>
+  ${[[230,163],[270,166],[315,165],[360,158]].map(([x,y])=>`<ellipse class="stoma" cx="${x}" cy="${y}" rx="4" ry="2"/>`).join('')}`,
+ ()=>{let s='';for(let i=0;i<6;i++){const x=30+i*85;s+=`<rect class="cellw" x="${x}" y="18" width="72" height="192" rx="16"/>`;
+   for(let k=0;k<5;k++){const cy=40+k*36;for(const cx of [x+12,x+60]){const t=(i===3&&k===3&&cx===x+60);
+     s+=`<ellipse class="chl" ${t?'id="target"':''} cx="${cx}" cy="${cy}" rx="8" ry="12"/>`;}}}return s;},
+ ()=>{const st=[[130,120],[215,95],[300,140],[385,100],[200,175]];let s=`<ellipse class="env" cx="280" cy="130" rx="255" ry="115"/><ellipse class="stroma" cx="280" cy="130" rx="243" ry="104"/>
+   <path class="lam" d="M130,110 L215,85 L300,130 L385,90 M215,85 L200,165"/>`;
+   for(const [x,y] of st)for(let j=0;j<4;j++)s+=`<ellipse class="disc" cx="${x}" cy="${y-j*11}" rx="32" ry="9"/>`;return s;},
+ ()=>{let s=`<rect class="stroma" x="0" y="0" width="560" height="100"/><rect class="lumen" x="0" y="150" width="560" height="110"/><rect class="mem" x="0" y="100" width="560" height="50"/>`;
+   for(let x=5;x<560;x+=10)s+=`<circle class="head" cx="${x}" cy="104" r="4"/><circle class="head" cx="${x}" cy="146" r="4"/>`;
+   for(const cx of [120,240,360,480]){for(const [dx,dy] of [[-14,-8],[0,-11],[14,-8],[-14,8],[0,11],[14,8]])s+=`<circle class="chl" cx="${cx+dx}" cy="${125+dy}" r="6"/>`;s+=`<circle class="rc" cx="${cx}" cy="125" r="5"/>`;}
+   return s;},
+ ()=>`<rect class="stroma" x="0" y="0" width="560" height="110"/><rect class="lumen" x="0" y="160" width="560" height="100"/><rect class="mem" x="0" y="110" width="560" height="50"/>
+  <rect class="cplx" x="30" y="95" width="70" height="80" rx="12"/><rect class="cplx" x="160" y="95" width="60" height="80" rx="12"/><rect class="cplx" x="290" y="95" width="70" height="80" rx="12"/>
+  <circle class="carr" cx="130" cy="135" r="10"/><circle class="carr" cx="255" cy="185" r="10"/><circle class="carr" cx="385" cy="80" r="10"/>
+  <rect class="cplx" x="410" y="55" width="50" height="30" rx="8"/><rect class="cplx" x="490" y="95" width="20" height="80" rx="6"/><circle class="cplx" cx="500" cy="62" r="24"/>`
+];
+/* where the next rung sits inside each rung (aspect about 560:260) */
+const FOCUS=[{x:330,y:118,w:43,h:20},{x:317,y:135,w:56,h:26},{x:187,y:49,w:56,h:26},{x:210,y:111,w:60,h:28}];
+
+/* ---------- moving tokens for each event (local coords) ---------- */
+const TOK={
+ light:{r:0,t:[['ray','sun',[[86,62],[210,128]],3],['ray','sun',[[88,66],[260,118]],3],['ray','sun',[[86,56],[320,112]],3]]},
+ co2:{r:0,t:[['dot','co2',[[20,200],[230,165]],3],['dot','co2',[[40,232],[270,170]],3]]},
+ water:{r:0,t:[['dot','water',[[300,255],[300,170],[340,140]],4]]},
+ out:{r:0,t:[['dot','o2',[[400,130],[520,60]],3],['dot','o2',[[440,118],[540,96]],3],['sq','sugar',[[330,150],[300,170],[300,255]],3]]},
+ cells:{r:1,t:[0,1,2,3,4,5].map(i=>['ray','sun',[[66+i*85,-14],[66+i*85,34]],2])},
+ chloro:{r:2,t:[]},
+ chlorophyll:{r:3,t:[['ray','red',[[40,0],[120,104]],3],['ray','blue',[[180,0],[240,104]],3],['ray','green',[[300,0],[360,100],[420,0]],4]]},
+ split:{r:3,t:[['dot','water',[[150,250],[236,160]],3],['dot','o2',[[244,160],[320,250]],3],['dot','carr',[[240,100],[300,30]],3],['dot','carr',[[480,100],[520,30]],3]]},
+ chain:{r:4,t:[['ray','sun',[[40,0],[60,96]],2],['ray','sun',[[300,0],[320,96]],2],['dot','water',[[20,250],[55,178]],2],['dot','o2',[[75,178],[120,250]],2],
+   ['e','e',[[65,135],[130,135],[190,135],[255,185],[325,135],[385,80],[435,70]],3],['h','h',[[190,40],[190,215]],3],['h','h',[[500,215],[500,70]],3],
+   ['dot','carr',[[518,48],[545,14]],2],['dot','carr',[[440,55],[470,12]],2]]},
+ calvin:{r:2,static:`<circle class="cyc" cx="420" cy="165" r="30"/>`,t:[['dot','co2',[[545,230],[448,180]],3],['dot','carr',[[385,108],[400,140]],2],
+   ['sq','sugar',[[440,138],[475,70]],2],['dot','carr',[[450,165],[435,191],[405,191],[390,165],[405,139],[435,139],[450,165]],3]]}
+};
+
+/* ---------- callout parts ---------- */
+const PART={
+ stomata:{r:0,at:[250,167],to:[205,226],n:{y:'tiny holes',m:'stomata (tiny holes)',h:'stomata',u:'stomata (with guard cells)'}},
+ stem:{r:0,at:[300,205],to:[350,226],n:{y:'stem',m:'stem and veins',h:'xylem (water up) and phloem (sugar down)',u:'xylem and phloem'}},
+ cell:{r:1,at:[151,200],to:[151,240],n:{y:'a leaf cell',m:'leaf cell',h:'palisade mesophyll cell',u:'palisade mesophyll cell'}},
+ chloro1:{r:1,at:[345,162],to:[345,240],n:{y:'green part (chloroplast)',m:'chloroplast',h:'chloroplast',u:'chloroplast'}},
+ envelope:{r:2,at:[110,44],to:[40,24],n:{m:'outer skin',h:'envelope (double membrane)',u:'envelope (inner and outer membrane)'}},
+ granum:{r:2,at:[332,125],to:[354,128],n:{m:'stack of discs',h:'granum (stack of thylakoids)',u:'granum'}},
+ stroma:{r:2,at:[300,205],n:{m:'stroma (the liquid)',h:'stroma',u:'stroma'}},
+ calvin:{r:2,at:[420,165],n:{m:'where sugar is made',h:'Calvin cycle',u:'Calvin–Benson cycle (Rubisco)'}},
+ thyl:{r:3,at:[30,125],n:{m:'disc wall',h:'thylakoid membrane',u:'thylakoid membrane'}},
+ chlorophyll:{r:3,at:[240,138],to:[240,196],n:{m:'chlorophyll',h:'chlorophyll',u:'antenna chlorophyll a and b'}},
+ splitsite:{r:3,at:[196,186],to:[128,214],n:{m:'water is split here',h:'photolysis of water',u:'oxygen-evolving complex (PSII)'}},
+ carriers:{r:3,at:[275,35],n:{m:'stored energy',h:'ATP and NADPH',u:'ATP and NADPH'}},
+ psii:{r:4,at:[50,160],n:{u:'photosystem II'}},
+ psi:{r:4,at:[312,160],n:{u:'photosystem I'}},
+ atps:{r:4,at:[500,62],n:{u:'ATP synthase'}}
+};
+
+/* ---------- levels ---------- */
+const RUNGNAME={
+ y:['A leaf, about as long as your hand','Leaf cells, so small you need a microscope'],
+ m:['Leaf: about 10 cm long (rough)','Leaf cells: each about 0.1 mm tall (rough)','Chloroplast: about 5 micrometres long (rough, 3 to 10)','Inside a disc wall, far smaller still'],
+ h:['Leaf: about 10 cm (rough)','Palisade cells: about 0.1 mm tall (rough)','Chloroplast: about 5 µm long (rough, 3 to 10 µm)','Thylakoid: a disc about 0.5 µm across (rough)'],
+ u:['Leaf: ~0.1 m','Palisade cells: ~100 µm (rough)','Chloroplast: ~5 µm (3–10 µm)','Thylakoid disc: ~0.5 µm across (rough)','Photosystem complexes: ~20 nm across (rough)']};
+const TURN={y:'Well done! Green parts like this one catch the sunlight.',m:'Zooming into one chloroplast.',h:'Zooming into one chloroplast.',u:'Zooming into one chloroplast.'};
+const LV={
+ y:{name:'Young learners',lede:'Plants make their own food. They use sunlight, air and water. Watch a leaf do it!',
+  steps:[{t:'Sun, air, water',ev:['light','co2','water'],co:[],c:'Sunlight shines on the leaf. Air goes in through tiny holes. Water comes up from the roots.'},
+   {t:'Tiny green parts',ev:['cells'],co:['cell','chloro1'],turn:1,c:'Inside the leaf are tiny boxes called cells. They are full of green parts. Tap the glowing one!'},
+   {t:'Food and fresh air',ev:['out'],co:['stomata'],c:'With that light, the leaf makes sugar, its food. Sugar goes to the rest of the plant. Oxygen goes out into the air.'}],
+  facts:[['Plants make their own food','They use light, air and water. Animals have to eat food instead.'],['Why leaves are green','The green parts catch red and blue light. Green light bounces off, so we see green.'],['We need it','The oxygen that plants let out is part of the air we breathe.']],foot:''},
+ m:{name:'Middle school',lede:'Photosynthesis is how plants use light energy to turn carbon dioxide and water into sugar, giving off oxygen.',
+  steps:[{t:'What goes in',ev:['light','co2','water'],co:['stomata','stem'],c:'Sunlight hits the leaf. Carbon dioxide gas comes in through tiny holes called stomata. Water comes up from the roots.'},
+   {t:'Leaf cells',ev:['cells'],co:['cell','chloro1'],turn:1,c:'The leaf is made of cells packed with chloroplasts. Tap the glowing chloroplast to look inside.'},
+   {t:'Chloroplast',ev:['chloro'],co:['granum','stroma'],c:'A chloroplast is a tiny pod of stacked discs. The liquid around the stacks is called the stroma.'},
+   {t:'Catching light',ev:['chlorophyll','split'],co:['chlorophyll','splitsite'],c:'Chlorophyll in the disc walls soaks up red and blue light; green bounces off. That energy splits water, releasing oxygen, and is stored for the next step.'},
+   {t:'Making sugar',ev:['calvin'],co:['calvin'],c:'In the stroma, the stored energy joins carbon dioxide together to make sugar.'},
+   {t:'What comes out',ev:['out'],co:['stomata','stem'],c:'Sugar travels to the rest of the plant. Oxygen leaves through the stomata.'}],
+  facts:[['The recipe','Carbon dioxide + water + light energy → sugar + oxygen.'],['Stomata','Tiny holes, mostly on the underside of the leaf. Carbon dioxide gets in and oxygen gets out.'],['Limiting factor','The input in shortest supply sets the speed. Try it in the leaf lab.']],foot:'Simplified: the pictures are not to scale with each other, and sizes are rough.'},
+ h:{name:'High school',lede:'Photosynthesis converts light energy into chemical energy: CO₂ and water become glucose and oxygen in the chloroplasts.',
+  steps:[{t:'Light',ev:['light'],co:[],c:'Light reaches the leaf. It is the energy source for everything that follows.'},
+   {t:'Carbon dioxide',ev:['co2'],co:['stomata'],c:'CO₂ diffuses in through the stomata, which are mostly on the underside of the leaf.'},
+   {t:'Water',ev:['water'],co:['stem'],c:'Water is pulled up from the roots through xylem vessels in the stem and leaf veins.'},
+   {t:'Palisade cells',ev:['cells'],co:['cell','chloro1'],turn:1,c:'Palisade mesophyll cells near the upper surface hold most chloroplasts. Tap the glowing chloroplast.'},
+   {t:'Chloroplast',ev:['chloro'],co:['envelope','granum','stroma'],c:'A chloroplast has a double membrane. Inside are grana, stacks of thylakoid discs, in a fluid called the stroma.'},
+   {t:'Absorbing light',ev:['chlorophyll'],co:['thyl','chlorophyll'],c:'Chlorophyll in the thylakoid membranes absorbs mostly red and blue light. Green is reflected, so leaves look green.'},
+   {t:'Splitting water',ev:['split'],co:['splitsite','carriers'],c:'Light energy splits water (photolysis), releasing O₂. The energy is stored in two carriers, ATP and NADPH.'},
+   {t:'Calvin cycle',ev:['calvin'],co:['calvin','stroma'],c:'In the stroma, the Calvin cycle uses ATP and NADPH to fix CO₂ into sugar. The enzyme Rubisco does the fixing.'},
+   {t:'Products',ev:['out'],co:['stomata','stem'],c:'O₂ diffuses out through the stomata. Sugar, sent as sucrose in the phloem, feeds the rest of the plant.'}],
+  facts:[['Equation','6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂, driven by light absorbed by chlorophyll.'],['Two stages','Light-dependent reactions in the thylakoids; the light-independent Calvin cycle in the stroma.'],['Limiting factors','Light, CO₂ and temperature; the scarcest one sets the rate.'],['Where the O₂ comes from','The oxygen released comes from water, not from CO₂.']],foot:''},
+ u:{name:'Undergrad',lede:'Oxygenic photosynthesis: two photosystems drive linear electron flow from water to NADP⁺, and the Calvin–Benson cycle fixes CO₂.',
+  steps:[{t:'Light',ev:['light'],co:[],c:'Full sun delivers about 2000 µmol photons m⁻² s⁻¹ (rough); this is the energy input.'},
+   {t:'CO₂ uptake',ev:['co2'],co:['stomata'],c:'CO₂ diffuses in through stomata; guard cells trade CO₂ uptake against water loss.'},
+   {t:'Water supply',ev:['water'],co:['stem'],c:'Water rises in the xylem, pulled by transpiration from the leaf.'},
+   {t:'Mesophyll',ev:['cells'],co:['cell','chloro1'],turn:1,c:'Palisade mesophyll cells hold most of the leaf’s chloroplasts. Tap the glowing one to zoom in.'},
+   {t:'Chloroplast',ev:['chloro'],co:['envelope','granum','stroma'],c:'Envelope of two membranes; stroma; grana of stacked thylakoids joined by stroma lamellae.'},
+   {t:'Light harvesting',ev:['chlorophyll'],co:['thyl','chlorophyll'],c:'Antenna chlorophylls absorb mainly blue (about 430–470 nm) and red (about 640–680 nm) light and pass the energy to reaction centres.'},
+   {t:'Water oxidation',ev:['split'],co:['splitsite','carriers'],c:'PSII’s oxygen-evolving complex oxidises water: 2H₂O → O₂ + 4H⁺ + 4e⁻. At least 8 photons are needed per O₂.'},
+   {t:'Electron transport',ev:['chain'],co:['psii','psi','atps'],c:'Electrons flow PSII → plastoquinone → cytochrome b₆f → plastocyanin → PSI → ferredoxin → FNR, making NADPH. Pumped H⁺ drives ATP synthase.'},
+   {t:'Carbon fixation',ev:['calvin'],co:['calvin','stroma'],c:'Rubisco carboxylates RuBP. Each CO₂ fixed costs 3 ATP and 2 NADPH; triose phosphate leaves the cycle to make sugars.'},
+   {t:'Export',ev:['out'],co:['stomata','stem'],c:'O₂ leaves through the stomata; sucrose is loaded into the phloem. Net: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.'}],
+  facts:[],foot:''}
+};
+const mb=6*P.Mco2+6*P.Mh2o, mp=P.Mglc+6*P.Mo2;
+LV.u.facts=[['Mass balance',`Reactants ${mb.toFixed(1)} g per mole of glucose; products ${mp.toFixed(1)} g. Nothing is lost.`],
+ ['Light response','Non-rectangular hyperbola: θA² − (φI + Aₘ)A + φI·Aₘ = 0, with φ = 0.05 and θ = 0.7 (rough).'],
+ ['Energy cost','3 ATP and 2 NADPH per CO₂ fixed; at least 8 photons per O₂ released.'],
+ ['Left out','Photorespiration (Rubisco also fixes O₂), respiration and temperature.']];
+const SIMP='Model: gross photosynthesis per square metre of leaf, from A = rate solving θA² − (φI + Aₘ)A + φI·Aₘ = 0 with Aₘ = 50·C/(C + 400) µmol m⁻² s⁻¹ (rough C3-leaf values). Left out: respiration, photorespiration and temperature. Dry soil is modelled as closed stomata letting in 10% of the CO₂ (rough). The tour pictures are not to scale with each other; sizes are rough.';
+LV.h.foot=SIMP; LV.u.foot=SIMP;
+
+/* ---------- state ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st={lv:'m',step:0,playing:false,turnDone:false,I:1500,C:420,wet:true,rung:0,zoom:1,zfrom:null,speak:false};
+const $=id=>document.getElementById(id);
+const SUN=[['Night',0],['Cloudy',300],['Sunny',1800]];
+const NS='http://www.w3.org/2000/svg';
+const BIG={x:40,y:124,w:560,h:260}, R0={x:0,y:46,w:640,h:297}, TH={x:240,y:8,w:160,h:160*260/560};
+
+/* ---------- tour ---------- */
+function steps(){return LV[st.lv].steps}
+function cur(){return steps()[st.step]}
+function rectOf(r){return r===0?R0:BIG}
+function tf(R){return `translate(${R.x},${R.y}) scale(${R.w/560})`}
+function focusScreen(r){const F=FOCUS[r-1],s=TH.w/560;return{x:TH.x+F.x*s,y:TH.y+F.y*s,w:F.w*s,h:F.h*s}}
+let tokEls=[];
+function polyAt(path,p){let L=[],tot=0;for(let i=1;i<path.length;i++){const d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);L.push(d);tot+=d}
+  let d=p*tot;for(let i=1;i<path.length;i++){if(d<=L[i-1]||i===path.length-1){const f=L[i-1]?Math.min(1,d/L[i-1]):0;const a=path[i-1],b=path[i];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,b[0]-a[0],b[1]-a[1]]}d-=L[i-1]}}
+function drawScene(){
+  const s=cur(),r=TOK[s.ev[0]].r,svg=$('pic');
+  const prevR=st.rung; st.rung=r;
+  let h='';
+  if(r>0){h+=`<g transform="${tf(TH)}">${DRAW[r-1]()}</g><rect class="frame" x="${TH.x}" y="${TH.y}" width="${TH.w}" height="${TH.h}"/>`;
+    const F=focusScreen(r);h+=`<rect class="focus" x="${F.x}" y="${F.y}" width="${F.w}" height="${F.h}"/>
+     <line class="zl" x1="${F.x}" y1="${F.y+F.h}" x2="${BIG.x}" y2="${BIG.y}"/><line class="zl" x1="${F.x+F.w}" y1="${F.y+F.h}" x2="${BIG.x+BIG.w}" y2="${BIG.y}"/>`;}
+  let tk='',defs=[];
+  for(const e of s.ev){const T=TOK[e];if(T.static)tk+=T.static;for(const [shape,cls,path,n] of T.t)for(let k=0;k<n;k++){defs.push({shape,path,off:k/n});
+    tk+=shape==='ray'?`<line class="ray r-${cls}"/>`:shape==='sq'?`<rect class="t-${cls}" width="9" height="9"/>`:`<circle class="t-${cls==='e'?'e':cls==='h'?'h':cls}" r="${shape==='h'?3.5:shape==='e'?4:5}"/>`;}}
+  let co='';s.co.forEach((id,i)=>{const p=PART[id];const [x,y]=p.to||p.at;if(p.to)co+=`<line class="lead" x1="${p.at[0]}" y1="${p.at[1]}" x2="${x}" y2="${y}"/>`;
+    co+=`<circle class="badge" cx="${x}" cy="${y}" r="13"/><text class="badgeT" x="${x}" y="${y}">${i+1}</text>`;});
+  const R=rectOf(r);
+  h+=`<g id="big" transform="${tf(R)}">${r>0?`<rect class="frame" x="0" y="0" width="560" height="260"/>`:''}${DRAW[r]()}<g id="toks">${tk}</g>${co}</g>`;
+  svg.innerHTML=h;
+  const ts=svg.querySelector('#toks');tokEls=ts?[...ts.children].filter(el=>el.tagName.toLowerCase()!=='circle'||!el.classList.contains('cyc')):[];
+  tokEls=tokEls.filter(el=>!el.classList.contains('cyc'));
+  tokEls.forEach((el,i)=>el._d=defs[i]);
+  placeTokens(performance.now());
+  const tg=svg.querySelector('#target');
+  if(tg&&s.turn&&!st.turnDone){tg.classList.add('glow');tg.setAttribute('role','button');tg.setAttribute('tabindex','0');tg.setAttribute('aria-label','Tap to zoom into this chloroplast');
+    tg.addEventListener('click',turnHit);tg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();turnHit()}});}
+  // zoom in when going one rung deeper
+  if(r===prevR+1&&r>0&&!reduce){st.zfrom=focusScreen(r);st.zoom=0;st.zt=performance.now()}else{st.zoom=1}
+  applyZoom();
+}
+function applyZoom(){const g=$('pic').querySelector('#big');if(!g)return;const R=rectOf(st.rung);
+  if(st.zoom>=1||!st.zfrom){g.setAttribute('transform',tf(R));return}
+  const e=1-Math.pow(1-st.zoom,3),F=st.zfrom,L=(a,b)=>a+(b-a)*e;g.setAttribute('transform',tf({x:L(F.x,R.x),y:L(F.y,R.y),w:L(F.w,R.w)}));}
+function placeTokens(now){
+  for(const el of tokEls){const d=el._d;if(!d)continue;const sp=d.shape==='e'?0.00012:0.00018;
+    const p=reduce?(d.off+0.5/3)%1:((now*sp+d.off)%1);const [x,y,dx,dy]=polyAt(d.path,p);
+    if(d.shape==='ray'){const l=Math.hypot(dx,dy)||1;el.setAttribute('x1',x-7*dx/l);el.setAttribute('y1',y-7*dy/l);el.setAttribute('x2',x+7*dx/l);el.setAttribute('y2',y+7*dy/l)}
+    else if(d.shape==='sq'){el.setAttribute('x',x-4.5);el.setAttribute('y',y-4.5)}
+    else{el.setAttribute('cx',x);el.setAttribute('cy',y)}}}
+function frame(now){if(st.zoom<1){st.zoom=Math.min(1,(now-st.zt)/700);applyZoom()}placeTokens(now);requestAnimationFrame(frame)}
+
+let turnTimer=null,playTimer=null;
+function turnHit(){if(st.turnDone||!cur().turn)return;st.turnDone=true;$('cap').innerHTML=`<span class="turn">${TURN[st.lv]}</span>`;speak(TURN[st.lv]);
+  const tg=$('pic').querySelector('#target');if(tg)tg.classList.remove('glow');clearTimeout(turnTimer);turnTimer=setTimeout(()=>go(st.step+1),reduce?600:1100);}
+function go(i){
+  clearTimeout(turnTimer);const n=steps().length;st.step=Math.max(0,Math.min(n-1,i));st.turnDone=false;
+  const s=cur();drawScene();
+  $('cap').innerHTML=s.turn?s.c.replace(/(Tap[^.!]*[.!])/,'<span class="turn">Your turn: $1</span>'):s.c;
+  const rn=RUNGNAME[st.lv][TOK[s.ev[0]].r];$('here').textContent='You are here: '+rn;
+  $('pic').setAttribute('aria-label',rn+'. '+s.c);
+  $('key').innerHTML=s.co.map((id,k)=>`<li><span class="num">${k+1}</span>${PART[id].n[st.lv]}</li>`).join('');
+  [...$('bar').children].forEach((b,k)=>{b.className=k===st.step?'now':k<st.step?'done':'';b.setAttribute('aria-current',k===st.step?'step':'false')});
+  $('back').disabled=st.step===0;$('next').disabled=st.step===n-1;
+  $('recapBox').hidden=st.step!==n-1;
+  if(st.step===n-1)setPlay(false);
+  speak(s.c);
+}
+function setPlay(on){st.playing=on;clearInterval(playTimer);$('play').innerHTML=on?'&#10074;&#10074; Pause':'&#9654; Play';$('play').setAttribute('aria-label',on?'Pause':'Play');
+  if(on){if(st.step===steps().length-1)go(0);playTimer=setInterval(()=>{if(st.step<steps().length-1)go(st.step+1);else setPlay(false)},5500)}}
+function buildBar(){const S=steps();$('bar').innerHTML=S.map((s,k)=>`<button aria-label="Step ${k+1}: ${s.t}"></button>`).join('');
+  [...$('bar').children].forEach((b,k)=>b.onclick=()=>go(k));
+  $('recap').innerHTML=S.map((s,k)=>`<button><span>Step ${k+1}</span>${s.t}</button>`).join('');[...$('recap').children].forEach((b,k)=>b.onclick=()=>{go(k);$('pic').scrollIntoView&&$('pic').scrollIntoView({block:'nearest'})});}
+$('back').onclick=()=>go(st.step-1);$('next').onclick=()=>go(st.step+1);$('play').onclick=()=>setPlay(!st.playing);
+
+/* optional read-aloud with an on-device voice only */
+let voice=null;
+function findVoice(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices().filter(v=>v.localService&&/^en/i.test(v.lang));voice=v[0]||null;$('speak').hidden=!voice;}
+if('speechSynthesis' in window){findVoice();speechSynthesis.onvoiceschanged=findVoice;}
+function speak(t){if(!st.speak||!voice)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));u.voice=voice;speechSynthesis.speak(u)}
+$('speak').onclick=()=>{st.speak=!st.speak;$('speak').textContent='Read aloud: '+(st.speak?'on':'off');$('speak').setAttribute('aria-pressed',st.speak);if(st.speak)speak(cur().c);else if(window.speechSynthesis)speechSynthesis.cancel()};
+
+/* ---------- lab ---------- */
+$('sunBtns').innerHTML=SUN.map(([n])=>`<button>${n}</button>`).join('');
+[...$('sunBtns').children].forEach((b,k)=>b.onclick=()=>{st.I=SUN[k][1];lab()});
+$('waterBtns').innerHTML='<button>Wet soil</button><button>Dry soil</button>';
+[...$('waterBtns').children].forEach((b,k)=>b.onclick=()=>{st.wet=k===0;lab()});
+$('light').oninput=e=>{st.I=+e.target.value/100*P.fullSun;lab()};
+$('co2').oninput=e=>{st.C=+e.target.value;lab()};
+const SAY={
+ y:{dark:'It is night. No light, so no food is made.',light:'More sun would help this leaf make food faster.',water:'Dry soil! The leaf closes its tiny holes to save water. Little air gets in.',co2:'Lots of sun! The leaf is making food fast.'},
+ m:{dark:'No light, so photosynthesis stops completely.',light:'Light is the limiting factor: more light would speed it up.',co2:'Carbon dioxide is the limiting factor: more CO₂ would speed it up.',water:'The stomata have closed to save water, so too little carbon dioxide gets in.'},
+ h:{dark:'Rate is zero: no light, no light-dependent reactions.',light:'Light-limited: the rate rises steeply with light here.',co2:'CO₂-limited: the curve has flattened, so extra light barely helps.',water:'Stomata closed: CO₂ supply limits the Calvin cycle.'},
+ u:{dark:'I = 0, so A = 0.',light:'Light-limited (φI < Aₘ): A tracks the initial slope φ.',co2:'Near saturation (φI > Aₘ): A approaches Aₘ, set by CO₂ supply.',water:'Stomatal closure: CO₂ reaching Rubisco is cut, lowering Aₘ.'}};
+function lab(){
+  const A=rate(st.I,st.C,st.wet),g=perHour(A),lim=limit(st.I,st.C,st.wet),lv=st.lv;
+  [...$('sunBtns').children].forEach((b,k)=>{b.classList.toggle('on',SUN[k][1]===st.I);b.setAttribute('aria-pressed',SUN[k][1]===st.I)});
+  [...$('waterBtns').children].forEach((b,k)=>{const on=(k===0)===st.wet;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('light').value=Math.round(st.I/P.fullSun*100);$('co2').value=st.C;
+  $('lightV').textContent=lv==='m'?`${Math.round(st.I/P.fullSun*100)}% of full sun`:`${Math.round(st.I)} µmol photons m⁻² s⁻¹ (${Math.round(st.I/P.fullSun*100)}% of full sun)`;
+  $('co2V').textContent=`${st.C} ppm`+(lv!=='u'?' (today’s air is about 420 ppm)':'');
+  $('meterFill').style.width=Math.min(100,A/30*100)+'%';
+  const word=A<=0?'stopped':A<6?'slow':A<14?'medium':'fast';
+  const LIMN={dark:'darkness',light:'light',co2:'carbon dioxide',water:'water (stomata closed)'};
+  let h='';
+  if(lv==='y')h=`<p>Food making: <span class="big">${word}</span></p>`;
+  else{h=`<p>Sugar made: <span class="big">${g.sugar.toFixed(2)} g</span> per m² of leaf per hour</p><p>Oxygen given off: ${g.o2.toFixed(2)} g per m² per hour</p><p>Held back by: <b>${LIMN[lim]}</b></p>`;
+    if(lv!=='m')h+=`<p>Rate A: ${A.toFixed(1)} µmol CO₂ m⁻² s⁻¹</p>`;
+    if(lv==='u')h+=`<p>φI = ${(P.phi*st.I).toFixed(1)}, Aₘ = ${Am(st.C,st.wet).toFixed(1)} µmol m⁻² s⁻¹; CO₂ used ${g.co2.toFixed(2)} g, water used ${g.water.toFixed(2)} g per m² per h</p>`;}
+  $('read').innerHTML=h;$('say').textContent=SAY[lv][lim];
+  graph();
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888'}
+function graph(){const c=$('graph');if(c.hidden)return;const x=c.getContext&&c.getContext('2d');if(!x)return;
+  const W=c.width,H=c.height,l=48,b=34,t=10,r=12,X=i=>l+(W-l-r)*i/2000,Y=a=>H-b-(H-b-t)*a/40;
+  x.clearRect(0,0,W,H);x.strokeStyle=css('--soft');x.fillStyle=css('--soft');x.lineWidth=1;x.font='12px system-ui';
+  x.beginPath();x.moveTo(l,t);x.lineTo(l,H-b);x.lineTo(W-r,H-b);x.stroke();
+  for(const v of [0,10,20,30,40]){x.fillText(v,l-22,Y(v)+4)}for(const v of [0,500,1000,1500,2000]){x.fillText(v,X(v)-12,H-b+16)}
+  x.fillText('light (µmol photons m⁻² s⁻¹)',l+60,H-4);x.save();x.translate(12,H/2+40);x.rotate(-Math.PI/2);x.fillText('rate A',0,0);x.restore();
+  const curve=(C,col,dash)=>{x.strokeStyle=col;x.lineWidth=2.5;x.setLineDash(dash);x.beginPath();for(let i=0;i<=2000;i+=20){const a=rate(i,C,st.wet);i?x.lineTo(X(i),Y(a)):x.moveTo(X(i),Y(a))}x.stroke();x.setLineDash([])};
+  if(st.lv==='u'){curve(Math.min(2400,st.C*2),css('--soft'),[6,5]);x.fillStyle=css('--soft');x.fillText(`dashed: ${Math.min(2400,st.C*2)} ppm`,W-150,Y(38))}
+  curve(st.C,css('--green'),[]);
+  x.fillStyle=css('--sun');x.beginPath();x.arc(X(st.I),Y(rate(st.I,st.C,st.wet)),6,0,7);x.fill();}
+
+/* ---------- level switch ---------- */
+$('levels').innerHTML=Object.keys(LV).map(k=>`<button data-k="${k}">${LV[k].name}</button>`).join('');
+[...$('levels').children].forEach(b=>b.onclick=()=>setLevel(b.dataset.k,true));
+function setLevel(k,push){
+  st.lv=k;
+  document.querySelectorAll('[data-lv]').forEach(el=>el.hidden=!el.dataset.lv.split(' ').includes(k));
+  [...$('levels').children].forEach(b=>{b.classList.toggle('on',b.dataset.k===k);b.setAttribute('aria-pressed',b.dataset.k===k)});
+  $('lede').textContent=LV[k].lede;
+  if(k==='y'){st.I=SUN.reduce((a,s)=>Math.abs(s[1]-st.I)<Math.abs(a-st.I)?s[1]:a,SUN[0][1]);st.C=420}  // young: nearest sun button, CO2 control hidden → default
+  $('facts').innerHTML=LV[k].facts.map(([t,d])=>`<div><b>${t}</b>${d}</div>`).join('');
+  $('foot').textContent=LV[k].foot;
+  setPlay(false);st.rung=-1;buildBar();go(0);lab();   // step lists differ per level, so the tour starts again
+  if(push)history.replaceState(null,'','#'+LV[k].name.toLowerCase().replace(/ /g,'-'));
+}
+addEventListener('resize',graph);
+
+/* ---------- self check ---------- */
+function selfCheck(){const f=[];let n=0;const ok=(c,m)=>{n++;if(!c)f.push(m)};
+  ok(Math.abs(mb-mp)<0.05,'mass balance');
+  ok(rate(0,420,true)===0,'dark gives zero');
+  for(const C of [150,420,800,1200])for(const w of [true,false])for(let I=0;I<=2000;I+=100){const A=rate(I,C,w);
+    ok(A>=0&&A<=Math.min(P.phi*I,Am(C,w))+1e-9,`A within limits I=${I} C=${C}`);ok(rate(I+100,C,w)>=A-1e-12,`rises with light I=${I}`);ok(rate(I,C+50,w)>=A-1e-12,`rises with CO2 C=${C}`);ok(!w||rate(I,C,false)<=A+1e-12,'dry not faster');}
+  ok(Math.abs(rate(1e7,420,true)/Am(420,true)-1)<0.01,'saturates at Am');
+  const g=perHour(20);ok(Math.abs(g.co2+g.water-(g.sugar+g.o2))<1e-3,'grams in = grams out');ok(Math.abs(g.sugar-20*3600e-6/6*P.Mglc)<1e-9,'sugar conversion');
+  for(let i=1;i<RUNG.length;i++)ok(RUNG[i].m<RUNG[i-1].m,'rungs shrink');
+  for(const k in LV)for(const s of LV[k].steps){ok(s.ev.every(e=>TOK[e].r===TOK[s.ev[0]].r),'one rung per step');ok(s.co.length<=3,'max 3 callouts');
+    for(const id of s.co)ok(PART[id].r===TOK[s.ev[0]].r&&PART[id].n[k],`callout ${id} fits ${k}`);ok(RUNGNAME[k][TOK[s.ev[0]].r],`rung name ${k}`)}
+  console.log(f.length?`selfCheck FAIL (${f.length}/${n}): ${f.slice(0,5).join('; ')}`:`selfCheck pass (${n} checks)`);return f.length===0}
+selfCheck();
+
+const fromHash={'#young-learners':'y','#middle-school':'m','#high-school':'h','#undergrad':'u'}[location.hash];
+setLevel(fromHash||'m',false);
+if(!reduce&&window.requestAnimationFrame)requestAnimationFrame(frame);
+}
+</script></html>

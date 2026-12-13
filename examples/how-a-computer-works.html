@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a computer works</title>
+<meta name="claude:search" content="An interactive explainer that steps through a toy computer adding two numbers: keyboard, processor, memory, storage and screen. A learner picks an age level from young learners to undergrad and steps through fetch, decode and execute, with binary, clock speed and pipelining views at higher levels. Similar to a CPU simulator or a computer architecture teaching aid.">
+<style>
+/* Made with the explain-it-animated skill.
+   SHAPE process tour (one generated trace) + clickable parts map
+   COLOUR blue = data moving, orange = the part working now, green = the answer
+   No external files, fonts, keys or AI calls. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1117);--ink:light-dark(#14161a,#eef0f4);--soft:light-dark(#5b6170,#a3a9b8);--line:light-dark(#d9dce3,#2c3240);--panel:light-dark(#f4f6fa,#161a23);--blue:light-dark(#2346ff,#7b90ff);--orange:light-dark(#c2410c,#ff8a4a);--green:light-dark(#0f7a45,#3fd08a);--stage:light-dark(#eef2ff,#121833);--screen:light-dark(#10131c,#05070c);--pix:light-dark(#3fd08a,#3fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(18px,3vw,36px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.4vw,46px)/1.08 system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:700 clamp(22px,3vw,28px)/1.15 system-ui,sans-serif;margin:0 0 12px}
+.lede{color:var(--soft);margin:0;max-width:66ch;font-size:17px}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.levels span{width:100%;font-size:14px;color:var(--soft)}
+.lab{display:grid;gap:20px;margin-top:20px}
+@media(min-width:860px){.lab{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+.fig{background:var(--stage);border-radius:14px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+.card small{display:block;color:var(--soft);font-size:14px}
+.stitle{font:700 22px/1.2 system-ui,sans-serif;margin:2px 0 6px;color:var(--orange)}
+.card p{margin:0}
+.ticks{margin-top:8px;font-size:14px;color:var(--soft)}
+.ctl{display:grid;gap:12px}
+.row label{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:15px}
+.row label output{color:var(--blue);font-variant-numeric:tabular-nums}
+.row p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+input[type=range]{width:100%;height:32px;accent-color:var(--blue);margin:0}
+button{font:500 15px system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,[role=button]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+.go button{flex:1 1 90px;border-radius:10px}
+.go button.big{flex-basis:100%;font-size:20px;min-height:56px;background:var(--blue);color:#fff;border-color:var(--blue)}
+.say{margin:0;padding:12px 14px;border-left:4px solid var(--orange);background:var(--panel);border-radius:0 10px 10px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:16px}
+.panel h3{margin:0 0 8px;font-size:17px}
+.panel p{margin:0 0 8px}
+.dots{font-size:30px;letter-spacing:2px;line-height:1.4;overflow-wrap:anywhere}
+.dots .a{color:var(--blue)}.dots .eq{color:var(--soft)}.dots .s{color:var(--green)}
+.lights{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.byte{display:flex;gap:4px;padding:4px;border-radius:8px;border:1px dashed var(--line)}
+.lt{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--soft)}
+.lt.on{background:var(--green);border-color:var(--green);color:#fff}
+.txt{font:500 16px system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:5em;min-height:42px}
+table.bits{border-collapse:collapse;font:15px ui-monospace,Menlo,Consolas,monospace;margin:4px 0}
+table.bits td,table.bits th{padding:3px 8px;text-align:center}
+table.bits th{font:500 13px system-ui,sans-serif;color:var(--soft);text-align:right}
+table.bits tr.sum td{border-top:2px solid var(--ink);color:var(--green);font-weight:700}
+table.bits tr.carry td{color:var(--orange);font-size:13px}
+.pipe{display:grid;gap:3px;font-size:13px;overflow-x:auto}
+.pipe div{padding:3px 0;text-align:center;border-radius:4px}
+.pipe .h{color:var(--soft)}
+.pipe .F{background:color-mix(in srgb,var(--blue) 30%,transparent)}
+.pipe .D{background:color-mix(in srgb,var(--orange) 30%,transparent)}
+.pipe .E{background:color-mix(in srgb,var(--green) 35%,transparent)}
+.pipe .n{text-align:left;padding-right:6px;white-space:nowrap}
+.hier{display:grid;gap:6px;font-size:14px}
+.hier .r{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7.5em;gap:8px;align-items:center}
+.hier .track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.hier .fill{height:100%;background:var(--blue);border-radius:6px}
+.facts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}
+.fact{background:var(--panel);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.fact h3{margin:0 0 4px;font-size:17px}
+.fact p{margin:0;color:var(--soft);font-size:15px}
+.foot{font-size:14px;color:var(--soft);margin-top:18px}
+.soft{color:var(--soft)}
+/* SVG */
+.part>rect.box{fill:var(--panel);stroke:var(--line);stroke-width:2}
+.part.active>rect.box{stroke:var(--orange);stroke-width:3.5}
+.sub>rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.sub.active>rect{stroke:var(--orange);stroke-width:3}
+.part[role=button]{cursor:pointer}
+.ttl{fill:var(--ink);font:600 15px system-ui,sans-serif}
+.lbl{fill:var(--soft);font:13px system-ui,sans-serif}
+.val{fill:var(--ink);font:600 14px system-ui,sans-serif}
+.mono{fill:var(--ink);font:12px ui-monospace,Menlo,Consolas,monospace}
+.addr{fill:var(--soft);font:12px ui-monospace,Menlo,Consolas,monospace}
+.cell{fill:transparent}
+.cell.active{fill:color-mix(in srgb,var(--orange) 22%,transparent)}
+.bus{fill:none;stroke:var(--blue);stroke-width:3;opacity:.3;stroke-linejoin:round}
+.key{fill:var(--bg);stroke:var(--line)}
+.scrbg{fill:var(--screen)}
+.pix{fill:var(--pix)}
+.pkt{fill:var(--blue)}
+.pktl{fill:var(--ink);font:600 13px system-ui,sans-serif;paint-order:stroke;stroke:var(--stage);stroke-width:4px}
+.pulse{fill:none;stroke:var(--orange);stroke-width:3}
+.ink-probe{position:absolute;width:0;height:0;overflow:hidden}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1>How a computer works</h1>
+  <p class="lede" id="lede"></p>
+  <div class="levels" id="levels" role="group" aria-label="Who is this for"><span>Who is this for?</span></div>
+
+  <div class="lab">
+    <div class="fig" id="fig"><svg id="sv" role="img" aria-label="A toy computer: keyboard, processor, memory, storage and screen, joined by wires"></svg></div>
+
+    <div class="side">
+      <div class="card" aria-live="polite">
+        <small id="stepNo">Ready</small>
+        <div class="stitle" id="stitle">Ready</div>
+        <p id="stext"></p>
+        <div class="ticks" id="ticks" data-lv="h u"></div>
+      </div>
+
+      <div class="card ctl">
+        <div class="go">
+          <button class="big" id="next" data-lv="y">Next</button>
+          <button id="back" data-lv="m h u">Back</button>
+          <button id="step" data-lv="m h u">Step</button>
+          <button id="play" data-lv="m h u">Play</button>
+          <button id="again">Start again</button>
+        </div>
+        <div class="go" data-lv="y"><button id="newNums">New numbers</button></div>
+        <div class="row" data-lv="m h u">
+          <label for="na">First number <output id="naO">2</output></label>
+          <input type="range" id="na" min="0" max="9" step="1" value="2">
+        </div>
+        <div class="row" data-lv="m h u">
+          <label for="nb">Second number <output id="nbO">3</output></label>
+          <input type="range" id="nb" min="0" max="9" step="1" value="3">
+        </div>
+        <div class="row" data-lv="m h u">
+          <label for="spd">Animation speed <output id="spdO">normal</output></label>
+          <input type="range" id="spd" min="1" max="3" step="1" value="2">
+        </div>
+        <div class="go" data-lv="m h u"><button id="power">Turn the power off</button></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap lab">
+  <div>
+    <p class="say" id="say"></p>
+
+    <div class="panel" data-lv="y">
+      <h3>Count it</h3>
+      <div class="dots" id="dots" aria-live="polite"></div>
+    </div>
+
+    <div class="panel" data-lv="m h u">
+      <h3 id="letH">Every key is a number</h3>
+      <p><label for="letter" id="letL">Type a letter:</label> <input class="txt" id="letter" maxlength="4" value="A" autocomplete="off"></p>
+      <p id="letText"></p>
+      <div class="lights" id="lights" aria-hidden="true"></div>
+    </div>
+
+    <div class="panel" data-lv="h u">
+      <h3 id="addH">Adding in binary</h3>
+      <div id="addTable"></div>
+      <p class="soft" id="addText"></p>
+    </div>
+
+    <div class="panel" data-lv="u">
+      <h3>Pipelining</h3>
+      <p><label><input type="checkbox" id="pipe"> Overlap fetch, decode and execute</label></p>
+      <div class="pipe" id="pipeGrid"></div>
+      <p class="soft" id="pipeText"></p>
+    </div>
+  </div>
+
+  <div>
+    <h2 id="factsH">The main parts</h2>
+    <div class="facts" id="facts"></div>
+
+    <div class="panel" data-lv="h u">
+      <h3>Clock speed</h3>
+      <div class="row">
+        <label for="ghz">Real chip's clock <output id="ghzO">3.0 GHz</output></label>
+        <input type="range" id="ghz" min="1" max="5" step="0.1" value="3">
+      </div>
+      <p id="clockText" style="margin-top:8px"></p>
+    </div>
+
+    <div class="panel" data-lv="u">
+      <h3>How long it takes to reach data</h3>
+      <div class="hier" id="hier"></div>
+      <p class="soft" style="margin-top:8px">Rough typical figures for a desktop computer. They vary a lot between machines. The bars use a log scale: each grid step is 10 times longer.</p>
+    </div>
+
+    <div class="foot" id="foot"></div>
+  </div>
+</div></div>
+
+<div class="ink-probe" aria-hidden="true"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const bin=(n,w)=>n.toString(2).padStart(w,'0');
+
+/* ---------- The one true model: a toy computer ---------- */
+const PROG=[
+  {op:'LOADA',addr:6,code:1,name:'LOAD A'},
+  {op:'LOADB',addr:7,code:2,name:'LOAD B'},
+  {op:'ADD',addr:0,code:3,name:'ADD'},
+  {op:'STORE',addr:5,code:4,name:'STORE'},
+  {op:'OUT',addr:0,code:5,name:'OUT'}];
+const MN={LOADA:'LOAD A, [6]',LOADB:'LOAD B, [7]',ADD:'ADD A, B',STORE:'STORE A, [5]',OUT:'OUT A'};
+const PLAIN={LOADA:'get number 1',LOADB:'get number 2',ADD:'add them',STORE:'save answer',OUT:'show answer'};
+const MEAN={LOADA:'copy the number at memory address 6 into register A',LOADB:'copy the number at memory address 7 into register B',ADD:'add register B to register A',STORE:'copy register A into memory address 5',OUT:'send register A to the screen'};
+const USES_ADDR={LOADA:1,LOADB:1,STORE:1};
+// The trace: every event the machine goes through, generated from the program.
+const EV=[{k:'storage'},{k:'input'}];
+PROG.forEach((p,i)=>['fetch','decode','exec'].forEach(k=>EV.push({k,i})));
+const STAGES=3;
+
+const st={lv:'m',a:2,b:3,step:0,playing:false,off:false,pipe:false,ghz:3,speed:2,anim:null,queue:[],timer:null};
+let M;
+function resetModel(){M={ram:Array(8).fill(null),A:null,B:null,pc:0,ir:null,screen:'',typed:'',ticks:0};}
+function apply(ev){
+  switch(ev.k){
+    case 'storage': PROG.forEach((p,i)=>M.ram[i]={ins:p}); break;
+    case 'input': M.ram[6]={val:st.a}; M.ram[7]={val:st.b}; M.typed=`${st.a}+${st.b}`; M.screen=M.typed; break;
+    case 'fetch': M.ir=PROG[ev.i]; M.pc=ev.i+1; M.ticks++; break;
+    case 'decode': M.ticks++; break;
+    case 'exec': {
+      const p=PROG[ev.i];
+      if(p.op==='LOADA')M.A=M.ram[6].val;
+      else if(p.op==='LOADB')M.B=M.ram[7].val;
+      else if(p.op==='ADD')M.A=adder(M.A,M.B).value;
+      else if(p.op==='STORE')M.ram[5]={val:M.A};
+      else if(p.op==='OUT')M.screen=M.typed+'='+M.A;
+      M.ticks++; break; }
+  }
+}
+// 4-bit ripple-carry adder, gate by gate. The ALU really uses this.
+function adder(a,b){
+  const bits=[];let c=0;
+  for(let i=0;i<4;i++){const ai=(a>>i)&1,bi=(b>>i)&1,x=ai^bi,s=x^c,co=(ai&bi)|(c&x);bits.push({ai,bi,ci:c,s,co});c=co;}
+  return {bits,carry:c,value:bits.reduce((v,t,i)=>v|(t.s<<i),0)|(c<<4)};
+}
+
+/* ---------- The four views ---------- */
+function groups(lv){
+  const r=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+  if(lv==='y')return [[0,1],r(2,13),r(14,16)];
+  if(lv==='m')return [[0],[1],r(2,10),r(11,13),r(14,16)];
+  return EV.map((_,i)=>[i]);
+}
+const LV={
+ y:{name:'Young learners',lede:'A computer is a machine that follows steps, very fast. Press Next and watch it add two numbers!',
+    titles:['Press the keys','The brain thinks','The screen lights up'],
+    start:'Press Next to start.',say:'Tap any part of the computer to hear what it does.',factsH:'What did we find?',
+    facts:[['The brain','A tiny chip called the processor does all the thinking, very, very fast.'],['Numbers inside','Inside, the computer turns everything into numbers, even letters and pictures.'],['Tiny lights','The screen is made of lots of tiny dots of light.']],
+    foot:'Try this: press New numbers, then count the dots before you press Next.'},
+ m:{name:'Middle school',lede:'A computer follows instructions to turn what you type into what you see. Step through it adding two numbers, one part at a time.',
+    titles:['Storage: open the app','Input: type the numbers','Processor: follow the steps','Memory: keep the answer','Output: show the answer'],
+    start:'Press Step to start. The calculator app is in storage, and the memory (RAM) is empty.',say:'Tip: click any part of the computer for one sentence about it. Blue dots are data moving; the orange outline is the part working now.',factsH:'The main parts',
+    facts:[['Processor (CPU)','The brain. It follows one instruction at a time, billions of times every second.'],['Memory (RAM)','Like a desk: fast, holds what is being used right now, and forgets it all when the power goes off.'],['Storage (SSD)','Like a cupboard: slower, but keeps apps and files when the power is off.'],['Bits','Everything is stored as 1s and 0s. A group of 8 bits is a byte, enough for one letter.']],
+    foot:'This is a toy computer with 8 memory spots. Real computers do the same kind of steps with billions of spots. Try Turn the power off at the end and see what the desk forgets.'},
+ h:{name:'High school',lede:'Watch a toy computer run a 5-instruction program: every fetch, decode and execute, with the values in its registers and memory.',
+    start:'Press Step. RAM is empty; the program is in storage.',say:'Click any part for what it does. Blue = data moving on the bus, orange = the part doing the work now, green = the answer.',factsH:'Key ideas',
+    facts:[['Fetch, decode, execute','Every instruction goes through these three moves. In this toy, each move takes one clock tick.'],['Registers','Tiny, very fast storage spots inside the CPU. The ALU works on them.'],['Binary','Numbers are added bit by bit, carrying a 1 just as you carry a 10 in normal adding.'],['Speed gap','Reaching RAM takes about 100 nanoseconds. A fast SSD takes tens of microseconds: hundreds of times longer.']],
+    foot:'Real CPUs overlap many instructions, have several cache levels and much bigger instruction sets. This toy shows the core cycle only.'},
+ u:{name:'Undergrad',lede:'A toy 8-bit machine with a made-up instruction set: trace each fetch, decode and execute, the adder’s carries, pipelining and the memory hierarchy.',
+    start:'Press Step. RAM is empty; the program image is in storage.',say:'Click any part for its real-hardware counterpart.',factsH:'Under the hood',
+    facts:[['Toy ISA','8-bit instructions: a 4-bit opcode and a 4-bit address. Five instructions run this program.'],['Ripple-carry adder','Each full adder: sum = a ⊕ b ⊕ c_in, c_out = ab + c_in(a ⊕ b). Carries ripple up from bit 0.'],['Pipelining','With k stages and no stalls, n instructions take n + k − 1 ticks instead of n·k.'],['Memory hierarchy','Caches sit between registers and RAM because RAM is roughly 100 times slower than L1 cache.']],
+    foot:'Toy model: 8 memory cells, 2 registers, one instruction per 3 ticks, inputs limited to 0–9 so the sum fits in 5 bits. Keyboard scan codes, the operating system, interrupts and caches are left out of the tour.'}
+};
+const PARTS={
+ kb:{y:'Keys: press one and it sends a message into the computer.',m:'Keyboard: turns each key press into a number the computer can use.',h:'Input device: sends a code for each key to the CPU, which stores it in RAM.',u:'Keyboard controller: sends scan codes; the operating system turns them into characters and writes them to memory.'},
+ cpu:{y:'The brain: it follows steps, super fast.',m:'Processor (CPU): the brain. It follows one instruction at a time, billions every second.',h:'CPU: a control unit that fetches and decodes instructions, registers that hold values, and an ALU that does arithmetic.',u:'CPU core: control unit with program counter and instruction register, register file and ALU. Real cores pipeline and reorder instructions.'},
+ ram:{y:'',m:'Memory (RAM): the desk. Fast, holds what is in use now, forgets when the power goes off.',h:'RAM: numbered memory cells (addresses). Fast, but volatile: it loses everything without power.',u:'DRAM: byte-addressed and volatile, about 100 ns to reach; caches hide most of that delay.'},
+ sto:{y:'',m:'Storage (SSD): the cupboard. Slower, but keeps apps and files when the power is off.',h:'Storage: non-volatile. Programs live here and are copied into RAM to run.',u:'SSD (NAND flash): non-volatile, tens of microseconds per random read; the OS loads program pages into RAM.'},
+ scr:{y:'Screen: tiny dots light up to make pictures and numbers.',m:'Screen: made of pixels, tiny lights the computer turns on and off to draw.',h:'Output device: the CPU sends values to the display, which lights pixels to draw characters.',u:'Display: a framebuffer holds each pixel’s colour; the display controller scans it out many times a second.'}
+};
+
+function stepTitle(gi){
+  const lv=st.lv;
+  if(lv==='y'||lv==='m')return LV[lv].titles[gi];
+  const ev=EV[gi];
+  if(ev.k==='storage')return 'Load the program';
+  if(ev.k==='input')return 'Keyboard input';
+  const p=PROG[ev.i];
+  return {fetch:'Fetch',decode:'Decode',exec:'Execute'}[ev.k]+': '+MN[p.op];
+}
+function stepText(gi){
+  const lv=st.lv,a=st.a,b=st.b,s=a+b;
+  if(lv==='y')return [`You press the keys ${a}, + and ${b}. Each key sends a message into the computer.`,`The brain thinks: ${a} and ${b} more makes ${s}. Count the dots!`,`The screen lights up tiny dots to show the answer: ${s}.`][gi];
+  if(lv==='m')return [`Storage is like a cupboard: it keeps the calculator app even with the power off. Opening the app copies it onto the desk, called RAM, which the computer can reach fast.`,`You type ${a} + ${b}. Each key press becomes a number made of 1s and 0s, and both numbers go onto the desk.`,`The processor reads each step from the desk and does it: get ${a}, get ${b}, add them to make ${s}.`,`The answer, ${s}, goes back onto the desk. The desk is fast, but it forgets everything when the power goes off.`,`The processor sends ${s} to the screen, and tiny lights called pixels turn on to draw it.`][gi];
+  const ev=EV[gi],u=lv==='u';
+  if(ev.k==='storage')return 'The program is copied from storage, which keeps data with the power off, into RAM addresses 0 to 4. The CPU runs programs from RAM because RAM is much faster to reach.'+(u?' On a real machine the operating system does this, page by page.':'');
+  if(ev.k==='input')return u?`Keys arrive as character codes: the key "${a}" is code ${48+a}. Software subtracts 48 to get the number ${a}, then stores ${a} and ${b} at addresses 6 and 7.`:`The keyboard sends each key to the CPU, which writes the numbers ${a} and ${b} into RAM addresses 6 and 7.`;
+  const p=PROG[ev.i],i=ev.i;
+  if(ev.k==='fetch')return u?`PC = ${i}. The bus carries ${bin(p.code,4)} ${bin(p.addr,4)} from RAM address ${i} into the instruction register, and the PC becomes ${i+1}.`:`The control unit reads the instruction at address ${i}, where the program counter (PC) points: ${MN[p.op]}. The PC moves on to ${i+1}.`;
+  if(ev.k==='decode')return u?`Opcode ${bin(p.code,4)} means ${p.name}; operand ${bin(p.addr,4)} ${USES_ADDR[p.op]?'is address '+p.addr:'is not used'}. The control unit sets up the path for the next tick.`:`The control unit works out what ${MN[p.op]} means: ${MEAN[p.op]}.`;
+  const ex={
+    LOADA:u?`A ← M[6]. Register A now holds ${bin(a,8)} (${a}).`:`The number at address 6 (${a}) is copied into register A, a tiny fast storage spot inside the CPU.`,
+    LOADB:u?`B ← M[7]. Register B now holds ${bin(b,8)} (${b}).`:`The number at address 7 (${b}) is copied into register B.`,
+    ADD:u?`A ← A + B. The ALU’s ripple-carry adder gives ${bin(a,8)} + ${bin(b,8)} = ${bin(s,8)} (${s}). The carries are in the table below.`:`The ALU (the part that does arithmetic) adds A and B: ${a} + ${b} = ${s}. The result goes back into A.`,
+    STORE:u?`M[5] ← A. Address 5 now holds ${bin(s,8)}.`:`Register A (${s}) is copied into RAM address 5, so the answer is saved in memory.`,
+    OUT:u?`A is written to the display. On a real machine this is a write to an I/O port or to a framebuffer in memory.`:`Register A (${s}) is sent to the screen, which lights pixels to draw ${a}+${b}=${s}.`};
+  return ex[p.op];
+}
+function activePart(gi){
+  if(gi<0)return null;
+  const lv=st.lv;
+  if(lv==='y')return ['kb','cpu','scr'][gi];
+  if(lv==='m')return ['sto','kb','cpu','ram','scr'][gi];
+  const ev=EV[gi];
+  if(ev.k==='storage')return 'sto';if(ev.k==='input')return 'kb';
+  if(ev.k!=='exec')return 'cu';
+  return {LOADA:'ra',LOADB:'rb',ADD:'alu',STORE:'ram',OUT:'scr'}[PROG[ev.i].op];
+}
+function activeCell(gi){
+  if(gi<0||st.lv==='y')return -1;
+  const g=groups(st.lv)[gi],ev=EV[g[g.length-1]];
+  if(st.lv==='m')return [-1,7,6,5,-1][gi]??-1;
+  if(ev.k==='fetch')return ev.i;
+  if(ev.k==='exec'){const op=PROG[ev.i].op;return op==='LOADA'?6:op==='LOADB'?7:op==='STORE'?5:-1;}
+  return -1;
+}
+
+/* ---------- Drawing ---------- */
+const LAYOUTS={
+ wide:{vb:[800,450],
+  box:{kb:[30,40,180,100],sto:[30,320,180,100],cpu:[300,140,200,180],ram:[590,230,180,200],scr:[590,30,180,120],cu:[312,172,88,62],alu:[312,244,88,64],ra:[410,172,80,62],rb:[410,244,80,64]},
+  pt:{kbOut:[210,90],kbB:[255,90],kbB2:[255,200],cpuK:[300,200],stoOut:[210,370],stoB:[255,370],stoB2:[255,260],cpuS:[300,260],cpuR:[500,280],ramB:[545,280],ramB2:[545,330],ramIn:[590,330],cpuO:[500,180],scrB:[545,180],scrB2:[545,90],scrIn:[590,90]},
+  busLbl:[522,270,'middle']},
+ tall:{vb:[360,600],
+  box:{kb:[12,12,163,96],scr:[185,12,163,96],cpu:[12,150,336,170],sto:[12,360,150,110],ram:[175,360,173,230],cu:[24,182,140,58],alu:[24,250,140,60],ra:[190,182,146,58],rb:[190,250,146,60]},
+  pt:{kbOut:[93,108],kbB:[93,129],kbB2:[93,129],cpuK:[93,150],stoOut:[87,360],stoB:[87,340],stoB2:[87,340],cpuS:[87,320],cpuR:[262,320],ramB:[262,340],ramB2:[262,340],ramIn:[262,360],cpuO:[267,150],scrB:[267,129],scrB2:[267,129],scrIn:[267,108]},
+  busLbl:[272,344,'start']}
+};
+const PATHS={
+ kbCpu:['kbOut','kbB','kbB2','cpuK','cu'],
+ kbRam:['kbOut','kbB','kbB2','cpuK','cpuR','ramB','ramB2','ramIn'],
+ stoRam:['stoOut','stoB','stoB2','cpuS','cpuR','ramB','ramB2','ramIn'],
+ ramCu:['ramIn','ramB2','ramB','cpuR','cu'],
+ ramA:['ramIn','ramB2','ramB','cpuR','ra'],
+ ramB:['ramIn','ramB2','ramB','cpuR','rb'],
+ aAlu:['ra','alu'],bAlu:['rb','alu'],aluA:['alu','ra'],
+ aRam:['ra','cpuR','ramB','ramB2','ramIn'],
+ aScr:['ra','cpuO','scrB','scrB2','scrIn'],
+ cuScr:['cu','cpuO','scrB','scrB2','scrIn']};
+const BUSES=[['kbOut','kbB','kbB2','cpuK'],['stoOut','stoB','stoB2','cpuS'],['cpuR','ramB','ramB2','ramIn'],['cpuO','scrB','scrB2','scrIn']];
+const BUS_LV=['y m h u','m h u','m h u','y m h u'];
+let L=LAYOUTS.wide,layoutName='wide';
+const sv=$('sv');
+function center(k){const b=L.box[k];return [b[0]+b[2]/2,b[1]+b[3]/2];}
+function P(name){return L.pt[name]||center(name);}
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+
+function buildSvg(){
+  sv.innerHTML='';
+  sv.setAttribute('viewBox',`0 0 ${L.vb[0]} ${L.vb[1]}`);
+  BUSES.forEach((b,i)=>{const pl=el('polyline',{class:'bus',points:b.map(n=>P(n).join(',')).join(' ')},sv);pl.dataset.lv=BUS_LV[i];});
+  const bl=el('text',{class:'lbl',x:L.busLbl[0],y:L.busLbl[1],'text-anchor':L.busLbl[2]},sv,'bus');bl.dataset.lv='m h u';
+  const mk=(k,lvs)=>{const b=L.box[k];const g=el('g',{class:'part',id:'p-'+k,role:'button',tabindex:'0'},sv);if(lvs)g.dataset.lv=lvs;
+    el('rect',{class:'box',x:b[0],y:b[1],width:b[2],height:b[3],rx:12},g);
+    el('text',{class:'ttl',x:b[0]+12,y:b[1]+22,id:'t-'+k},g);
+    g.addEventListener('click',()=>tellPart(k));
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tellPart(k);}});
+    return g;};
+  // keyboard
+  const kb=mk('kb');{const b=L.box.kb,kw=(b[2]-24)/8;for(let r=0;r<2;r++)for(let c=0;c<8;c++)el('rect',{class:'key',x:b[0]+12+c*kw+1,y:b[1]+34+r*(kw+2),width:kw-3,height:kw-2,rx:3},kb);
+    el('text',{class:'val',x:b[0]+12,y:b[1]+b[3]-12,id:'typed'},kb);}
+  // storage
+  const sto=mk('sto','m h u');{const b=L.box.sto;el('text',{class:'lbl',x:b[0]+12,y:b[1]+48},sto,'safe with power off');el('text',{class:'val',x:b[0]+12,y:b[1]+76,id:'stoFile'},sto);}
+  // cpu
+  const cpu=mk('cpu');
+  const sub=(k,lvs)=>{const b=L.box[k];const g=el('g',{class:'sub',id:'p-'+k},cpu);g.dataset.lv=lvs;el('rect',{x:b[0],y:b[1],width:b[2],height:b[3],rx:8},g);
+    el('text',{class:'lbl',x:b[0]+8,y:b[1]+20,id:'t-'+k},g);el('text',{class:'val',x:b[0]+8,y:b[1]+42,id:'v-'+k},g);return g;};
+  sub('cu','m h u');sub('alu','m h u');sub('ra','m h u');sub('rb','m h u');
+  {const b=L.box.cpu;const y=el('text',{class:'lbl',x:b[0]+b[2]/2,y:b[1]+b[3]/2+20,'text-anchor':'middle',id:'think'},cpu);y.dataset.lv='y';}
+  // ram
+  const ram=mk('ram','m h u');{const b=L.box.ram,rh=(b[3]-40)/8;
+    for(let i=0;i<8;i++){const y=b[1]+34+i*rh;el('rect',{class:'cell',id:'c-'+i,x:b[0]+4,y,width:b[2]-8,height:rh,rx:4},ram);
+      el('text',{class:'addr',x:b[0]+10,y:y+rh*.7},ram,String(i));el('text',{class:'mono',x:b[0]+28,y:y+rh*.7,id:'r-'+i},ram);}}
+  // screen
+  const scr=mk('scr');{const b=L.box.scr;el('rect',{class:'scrbg',x:b[0]+10,y:b[1]+32,width:b[2]-20,height:b[3]-42,rx:6},scr);el('g',{id:'pix'},scr);}
+  // packet
+  const pk=el('g',{id:'pkt',visibility:'hidden'},sv);el('circle',{class:'pkt',r:8,cx:0,cy:0},pk);el('text',{class:'pktl',x:12,y:-10,id:'pktl'},pk);
+  el('circle',{class:'pulse',id:'pulse',r:10,visibility:'hidden'},sv);
+}
+
+const FONT={'0':['111','101','101','101','111'],'1':['010','110','010','010','111'],'2':['111','001','111','100','111'],'3':['111','001','111','001','111'],'4':['101','101','111','001','001'],'5':['111','100','111','001','111'],'6':['111','100','111','101','111'],'7':['111','001','001','001','001'],'8':['111','101','111','101','111'],'9':['111','101','111','001','111'],'+':['000','010','111','010','000'],'=':['000','111','000','111','000']};
+function drawScreen(){
+  const g=$('pix');g.innerHTML='';if(!M.screen)return;
+  const b=L.box.scr,iw=b[2]-20,ih=b[3]-42,n=M.screen.length,cols=n*4-1,cell=Math.min(7,Math.floor((iw-12)/cols)),x0=b[0]+10+(iw-cols*cell)/2,y0=b[1]+32+(ih-5*cell)/2;
+  [...M.screen].forEach((ch,ci)=>FONT[ch].forEach((row,r)=>[...row].forEach((on,c)=>{if(on==='1')el('rect',{class:'pix',x:x0+(ci*4+c)*cell,y:y0+r*cell,width:cell-1,height:cell-1},g);})));
+}
+
+function setText(id,t){const e=$(id);if(e)e.textContent=t;}
+function render(){
+  const lv=st.lv,G=groups(lv),gi=st.step-1;
+  setText('t-kb',lv==='y'?'Keys':'Keyboard');
+  setText('t-cpu',lv==='y'?'Brain':lv==='m'?'Processor (CPU)':'CPU');
+  setText('t-ram',lv==='m'?'Memory (RAM)':'RAM');
+  setText('t-sto','Storage (SSD)');setText('t-scr','Screen');
+  setText('t-cu',lv==='m'?'Control':'Control unit');
+  setText('t-alu',lv==='m'?'Maths (ALU)':'ALU');
+  setText('t-ra','Register A');setText('t-rb','Register B');
+  const fmt=v=>v==null?'—':lv==='u'?bin(v,8):String(v);
+  setText('v-ra',fmt(M.A));setText('v-rb',fmt(M.B));
+  setText('v-cu',lv==='m'?(M.ir?`step ${M.pc} of 5`:''):`PC = ${M.pc}`);
+  setText('v-alu',(gi>=0&&activePart(gi)==='alu')||(lv==='m'&&gi===2)?`${st.a} + ${st.b}`:'');
+  setText('typed',M.typed?'typed: '+M.typed.replace('+',' + '):'');
+  setText('stoFile',lv==='u'?'program image ✓':'calculator app ✓');
+  setText('think',st.step===2&&!st.anim?'thinking… done!':'');
+  for(let i=0;i<8;i++){const c=M.ram[i];let t='';
+    if(c&&c.ins)t=lv==='m'?PLAIN[c.ins.op]:lv==='u'?`${bin(c.ins.code,4)} ${bin(c.ins.addr,4)} ${c.ins.name}`:MN[c.ins.op];
+    else if(c)t=lv==='u'?`${bin(c.val,8)} = ${c.val}`:String(c.val)+(lv==='m'&&i===5?' (answer)':'');
+    else t='—';
+    setText('r-'+i,t);}
+  const ap=st.anim?null:activePart(gi),ac=st.anim?-1:activeCell(gi);
+  sv.querySelectorAll('.part,.sub').forEach(e=>e.classList.toggle('active',e.id==='p-'+ap||(ap&&['cu','alu','ra','rb'].includes(ap)&&e.id==='p-cpu')));
+  for(let i=0;i<8;i++)$('c-'+i).classList.toggle('active',i===ac);
+  drawScreen();
+  // readout
+  if(st.off){setText('stepNo','Power off');setText('stitle','Power off');
+    setText('stext',lv==='m'?'The desk (RAM) is wiped clean and the screen is dark, but the app is still safe in storage, the cupboard.':'RAM is volatile, so every cell is now empty and the registers are cleared. Storage is non-volatile: the program is still there.');}
+  else if(st.step===0){setText('stepNo',`Step 0 of ${G.length}`);setText('stitle','Ready');setText('stext',LV[lv].start);}
+  else{setText('stepNo',`Step ${st.step} of ${G.length}`);setText('stitle',stepTitle(gi));setText('stext',stepText(gi));}
+  setText('ticks',`Clock ticks used so far: ${M.ticks} of ${PROG.length*STAGES}`);
+  const done=st.step>=G.length;
+  $('next').disabled=done||st.off;$('step').disabled=done||st.off;$('play').disabled=done||st.off;$('back').disabled=st.step===0||st.off;
+  $('next').textContent=done?'All done!':'Next';
+  $('play').textContent=st.playing?'Pause':'Play';
+  dots();
+}
+function dots(){
+  const a=st.a,b=st.b,s=a+b,d=n=>'●'.repeat(n)||'(none)';
+  let h='';
+  if(st.step>=1)h=`<span class="a">${d(a)}</span> <span class="eq">+</span> <span class="a">${d(b)}</span>`;
+  if(st.step>=2)h+=` <span class="eq">=</span> <span class="s">${d(s)}</span>`;
+  if(st.step>=3)h+=`<br><span class="eq">${a} + ${b} = ${s}</span>`;
+  $('dots').innerHTML=h||'<span class="eq">Press Next to see the dots.</span>';
+}
+
+/* ---------- Animation ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function moveDur(){return reduce?0:[0,1.1,.7,.38][st.speed]*1000;}
+function evAnims(ev){
+  const a=st.a,b=st.b,s=a+b,lv=st.lv;
+  const lab=p=>lv==='u'?`${bin(p.code,4)} ${bin(p.addr,4)}`:lv==='m'?'':MN[p.op];
+  if(ev.k==='storage')return [{mv:'stoRam',t:lv==='m'?'app':'program'}];
+  if(ev.k==='input')return [{mv:'kbRam',t:`${a}, ${b}`}];
+  const p=PROG[ev.i];
+  if(ev.k==='fetch')return [{mv:'ramCu',t:lab(p)}];
+  if(ev.k==='decode')return [{pulse:'cu'}];
+  return {LOADA:[{mv:'ramA',t:String(a)}],LOADB:[{mv:'ramB',t:String(b)}],ADD:[{mv:'aAlu',t:String(a)},{mv:'bAlu',t:String(b)},{pulse:'alu'},{mv:'aluA',t:String(s)}],STORE:[{mv:'aRam',t:String(s)}],OUT:[{mv:'aScr',t:String(s)}]}[p.op];
+}
+function groupAnims(gi){
+  if(st.lv==='y')return [[{mv:'kbCpu',t:`${st.a} + ${st.b}`}],[{pulse:'cpu'}],[{mv:'cuScr',t:String(st.a+st.b)}]][gi];
+  return groups(st.lv)[gi].flatMap(i=>evAnims(EV[i]));
+}
+function polyLen(pts){let L2=0;for(let i=1;i<pts.length;i++)L2+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L2;}
+function along(pts,f){let total=polyLen(pts)*f;for(let i=1;i<pts.length;i++){const s=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(total<=s||i===pts.length-1){const t=s?Math.min(1,total/s):1;return [pts[i-1][0]+(pts[i][0]-pts[i-1][0])*t,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*t];}total-=s;}return pts[pts.length-1];}
+function runGroup(gi,done){
+  st.queue=groupAnims(gi).slice();st.anim={done};
+  const g=groups(st.lv)[gi];g.forEach(i=>apply(EV[i]));// model moves now; picture catches up
+  nextAnim();
+}
+function nextAnim(){
+  const pk=$('pkt'),pu=$('pulse');
+  const item=st.queue.shift();
+  if(!item||moveDur()===0){pk.setAttribute('visibility','hidden');pu.setAttribute('visibility','hidden');const d=st.anim&&st.anim.done;st.anim=null;st.queue=[];render();if(d)d();return;}
+  const t0=performance.now(),dur=item.pulse?moveDur()*.9:moveDur();
+  if(item.mv){const pts=PATHS[item.mv].map(P);$('pktl').textContent=item.t||'';pk.setAttribute('visibility','visible');pu.setAttribute('visibility','hidden');
+    const tick=now=>{if(!st.anim)return;const f=Math.min(1,(now-t0)/dur),q=along(pts,f<.5?2*f*f:1-2*(1-f)*(1-f));pk.setAttribute('transform',`translate(${q[0]},${q[1]})`);if(f<1)requestAnimationFrame(tick);else nextAnim();};
+    requestAnimationFrame(tick);}
+  else{const c=center(item.pulse);pk.setAttribute('visibility','hidden');pu.setAttribute('cx',c[0]);pu.setAttribute('cy',c[1]);pu.setAttribute('visibility','visible');
+    const tick=now=>{if(!st.anim)return;const f=Math.min(1,(now-t0)/dur);pu.setAttribute('r',10+f*40);pu.setAttribute('opacity',1-f);if(f<1)requestAnimationFrame(tick);else nextAnim();};
+    requestAnimationFrame(tick);}
+  // show the active part while moving
+  const ap=activePart(st.step-1);sv.querySelectorAll('.part,.sub').forEach(e=>e.classList.toggle('active',e.id==='p-'+ap));
+}
+function finishAnim(){if(st.anim){st.queue=[];const d=st.anim.done;st.anim=null;$('pkt').setAttribute('visibility','hidden');$('pulse').setAttribute('visibility','hidden');render();if(d)d();}}
+
+/* ---------- Controls ---------- */
+function rebuild(n){// state after n steps, no animation
+  stopPlay();st.anim=null;st.queue=[];st.off=false;resetModel();
+  if(st.lv==='y')apply(EV[0]);
+  const G=groups(st.lv);st.step=Math.max(0,Math.min(n,G.length));
+  for(let g=0;g<st.step;g++)G[g].forEach(i=>apply(EV[i]));
+  $('pkt').setAttribute('visibility','hidden');render();
+}
+function step(){
+  if(st.off)return;
+  if(st.anim){finishAnim();return;}
+  const G=groups(st.lv);if(st.step>=G.length){stopPlay();return;}
+  st.step++;render();
+  runGroup(st.step-1,()=>{if(st.playing){if(st.step>=G.length)stopPlay();else st.timer=setTimeout(step,reduce?1500:900);}});
+}
+function stopPlay(){st.playing=false;clearTimeout(st.timer);$('play').textContent='Play';}
+$('next').addEventListener('click',step);
+$('step').addEventListener('click',()=>{stopPlay();step();});
+$('back').addEventListener('click',()=>rebuild(st.step-1));
+$('play').addEventListener('click',()=>{if(st.playing){stopPlay();return;}st.playing=true;$('play').textContent='Pause';if(!st.anim)step();});
+$('again').addEventListener('click',()=>{rebuild(0);$('power').textContent='Turn the power off';});
+$('newNums').addEventListener('click',()=>{let a,b;do{a=1+Math.floor(Math.random()*5);b=1+Math.floor(Math.random()*5);}while(a===st.a&&b===st.b);st.a=a;st.b=b;$('na').value=a;$('nb').value=b;inputsChanged();});
+['na','nb'].forEach(id=>$(id).addEventListener('input',()=>{st.a=+$('na').value;st.b=+$('nb').value;inputsChanged();}));
+function inputsChanged(){$('naO').textContent=st.a;$('nbO').textContent=st.b;rebuild(0);sidePanels();}
+$('spd').addEventListener('input',()=>{st.speed=+$('spd').value;$('spdO').textContent=['','slow','normal','fast'][st.speed];});
+$('power').addEventListener('click',()=>{
+  if(st.off){rebuild(0);$('power').textContent='Turn the power off';return;}
+  stopPlay();finishAnim();st.off=true;M.ram=M.ram.map(()=>null);M.A=M.B=null;M.ir=null;M.pc=0;M.screen='';M.typed='';
+  $('power').textContent='Turn the power on and start again';render();
+});
+function tellPart(k){const t=PARTS[k][st.lv]||PARTS[k].m;$('say').textContent=t;}
+
+/* ---------- Side panels ---------- */
+function letter(){
+  const lv=st.lv,raw=$('letter').value,ch=[...raw][0];
+  const box=$('lights');box.innerHTML='';
+  if(!ch){$('letText').textContent='Type one letter, number or symbol.';return;}
+  const bytes=[...new TextEncoder().encode(ch)],cp=ch.codePointAt(0);
+  const hex=bytes.map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+  if(lv==='m')$('letText').textContent=bytes.length===1?`"${ch}" is stored as the number ${cp}. In bits that is ${bin(cp,8)}: 8 lights, on or off.`:`"${ch}" is a bigger symbol: it needs ${bytes.length} bytes, which is ${bytes.length*8} lights.`;
+  else if(lv==='h')$('letText').textContent=bytes.length===1?`Character code ${cp} = ${bin(cp,8)} in binary: one byte.`:`Character code ${cp} is too big for one byte, so it is stored as ${bytes.length} bytes.`;
+  else $('letText').textContent=`Unicode U+${cp.toString(16).toUpperCase().padStart(4,'0')}. In UTF-8 that is ${bytes.length} byte${bytes.length>1?'s':''}: ${hex} (hex).`;
+  bytes.forEach(x=>{const g=document.createElement('div');g.className='byte';[...bin(x,8)].forEach(bt=>{const d=document.createElement('div');d.className='lt'+(bt==='1'?' on':'');d.textContent=bt;g.appendChild(d);});box.appendChild(g);});
+}
+$('letter').addEventListener('input',letter);
+function addPanel(){
+  const a=st.a,b=st.b,r=adder(a,b),u=st.lv==='u';
+  const col=f=>[4,3,2,1,0].map(i=>`<td>${f(i)}</td>`).join('');
+  const bitOf=(n,i)=>(n>>i)&1;
+  let h=`<table class="bits"><tr class="carry"><th>carry</th>${col(i=>i===0?'':(r.bits[i-1].co?'1':''))}</tr>`;
+  h+=`<tr><th>${a}</th>${col(i=>i===4?'':bitOf(a,i))}</tr><tr><th>+ ${b}</th>${col(i=>i===4?'':bitOf(b,i))}</tr>`;
+  h+=`<tr class="sum"><th>= ${r.value}</th>${col(i=>bitOf(r.value,i))}</tr></table>`;
+  if(u){h+=`<table class="bits"><tr><th>bit</th>${[3,2,1,0].map(i=>`<td>${i}</td>`).join('')}</tr>`;
+    ['ai','bi','ci','s','co'].forEach((k,j)=>{h+=`<tr${k==='s'?' class="sum"':''}><th>${['a','b','c_in','sum','c_out'][j]}</th>${[3,2,1,0].map(i=>`<td>${r.bits[i][k]}</td>`).join('')}</tr>`;});h+='</table>';}
+  $('addTable').innerHTML=h;
+  $('addH').textContent=u?'The ALU’s ripple-carry adder':'Adding in binary';
+  $('addText').textContent=u?'Each column is one full adder: sum = a ⊕ b ⊕ c_in, c_out = ab + c_in(a ⊕ b). The carry out of bit 3 becomes bit 4 of the answer.':'Add each column from the right. 1 + 1 = 10 in binary, so write 0 and carry 1, just like carrying a 10.';
+}
+function clockPanel(){
+  const T=st.lv==='u'&&st.pipe?PROG.length+STAGES-1:PROG.length*STAGES,f=st.ghz;
+  $('ghzO').textContent=f.toFixed(1)+' GHz';
+  $('clockText').textContent=`This program needs ${T} clock ticks${st.lv==='u'&&st.pipe?' with pipelining':' (3 per instruction × 5)'}. At ${f.toFixed(1)} GHz the clock ticks ${(f).toFixed(1)} billion times a second, so each tick lasts ${(1/f).toFixed(2)} ns and the whole program takes about ${(T/f).toFixed(1)} nanoseconds. The tour above runs about one move per second so you can follow it.`;
+}
+$('ghz').addEventListener('input',()=>{st.ghz=+$('ghz').value;clockPanel();});
+function pipePanel(){
+  const on=st.pipe,T=on?PROG.length+STAGES-1:PROG.length*STAGES,g=$('pipeGrid');
+  g.style.gridTemplateColumns=`auto repeat(${T},minmax(20px,1fr))`;
+  let h='<div class="h n">tick</div>'+Array.from({length:T},(_,t)=>`<div class="h">${t+1}</div>`).join('');
+  PROG.forEach((p,i)=>{h+=`<div class="n">${MN[p.op]}</div>`;for(let t=1;t<=T;t++){const s=on?t-1-i:t-1-STAGES*i;h+=s>=0&&s<STAGES?`<div class="${'FDE'[s]}">${'FDE'[s]}</div>`:'<div></div>';}});
+  g.innerHTML=h;
+  $('pipeText').textContent=on?`Overlapped: ${PROG.length} instructions finish in ${T} ticks (n + k − 1 = 5 + 3 − 1). This assumes each result is passed straight to the next instruction (forwarding), so ADD never waits for LOAD B.`:`One at a time: ${PROG.length} instructions × 3 stages = ${T} ticks. F = fetch, D = decode, E = execute.`;
+  clockPanel();
+}
+$('pipe').addEventListener('change',()=>{st.pipe=$('pipe').checked;pipePanel();});
+const HIER=[['Register',0.3,'under 1 ns'],['L1 cache',1,'about 1 ns'],['L2 cache',4,'about 4 ns'],['L3 cache',20,'10–40 ns'],['RAM',100,'about 100 ns'],['SSD',5e4,'20–100 µs'],['Hard disk',5e6,'5–10 ms']];
+function hierPanel(){$('hier').innerHTML=HIER.map(([n,ns,t])=>`<div class="r"><span>${n}</span><div class="track"><div class="fill" style="width:${((Math.log10(ns)+1)/8*100).toFixed(1)}%"></div></div><span class="soft">${t}</span></div>`).join('');}
+function sidePanels(){letter();addPanel();pipePanel();}
+
+/* ---------- Levels ---------- */
+$('levels').insertAdjacentHTML('beforeend',Object.entries(LV).map(([k,v])=>`<button data-k="${k}">${v.name}</button>`).join(''));
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLevel(b.dataset.k,true);});
+function setLevel(k,push){
+  const prevStep=st.step,prevLv=st.lv;st.lv=k;const v=LV[k];
+  document.querySelectorAll('[data-lv]').forEach(e=>{const show=e.dataset.lv.split(' ').includes(k);if(e instanceof SVGElement)e.setAttribute('display',show?'inline':'none');else e.hidden=!show;});
+  document.querySelectorAll('#levels button').forEach(b=>{b.classList.toggle('on',b.dataset.k===k);b.setAttribute('aria-pressed',b.dataset.k===k);});
+  $('lede').textContent=v.lede;$('say').textContent=v.say;$('factsH').textContent=v.factsH;
+  $('facts').innerHTML=v.facts.map(([h,p])=>`<div class="fact"><h3>${h}</h3><p>${p}</p></div>`).join('');
+  $('foot').textContent=v.foot;
+  $('letH').textContent=k==='u'?'Characters are bytes':'Every key is a number';
+  if(k==='y'){if(st.a<1||st.a>5||st.b<1||st.b>5){st.a=2;st.b=3;$('na').value=2;$('nb').value=3;$('naO').textContent=2;$('nbO').textContent=3;}}
+  if(k!=='u'&&st.pipe){st.pipe=false;$('pipe').checked=false;}
+  if(push){try{history.replaceState(null,'','#'+v.name.toLowerCase().replace(/ /g,'-'));}catch(e){}}
+  // keep the learner's place only when the step lists line up; otherwise start the tour again
+  rebuild(prevLv===k||(['h','u'].includes(prevLv)&&['h','u'].includes(k))?prevStep:0);
+  sidePanels();hierPanel();
+}
+
+/* ---------- Science self-check (runs once, results in the console) ---------- */
+function selfCheck(){
+  const fails=[];
+  for(let a=0;a<=9;a++)for(let b=0;b<=9;b++){if(adder(a,b).value!==a+b)fails.push(`adder ${a}+${b}`);
+    const keep=[st.a,st.b];st.a=a;st.b=b;resetModel();EV.forEach(apply);if(M.ram[5].val!==a+b||M.screen!==`${a}+${b}=${a+b}`)fails.push(`trace ${a}+${b}`);if(M.ticks!==15)fails.push('ticks');[st.a,st.b]=keep;}
+  for(let d=0;d<=9;d++)if(String(d).charCodeAt(0)!==48+d)fails.push('digit code '+d);
+  if(new TextEncoder().encode('A').length!==1||new TextEncoder().encode('é').length!==2)fails.push('utf8');
+  console.log(fails.length?'Science check FAILED: '+fails.join(', '):'Science check passed: adder and trace correct for all 100 input pairs, 15 ticks, digit codes, UTF-8 sizes.');
+  return fails;
+}
+window.__selfCheck=selfCheck;
+
+function pickLayout(){const w=$('fig').clientWidth,want=w&&w<560?'tall':'wide';if(want!==layoutName||!sv.firstChild){layoutName=want;L=LAYOUTS[want];finishAnim();buildSvg();setLevel(st.lv,false);}}
+selfCheck();
+st.lv={'#young-learners':'y','#middle-school':'m','#high-school':'h','#undergrad':'u'}[location.hash]||'m';
+resetModel();buildSvg();setLevel(st.lv,false);
+if(window.ResizeObserver)new ResizeObserver(pickLayout).observe($('fig'));
+}
+</script>
+</html>

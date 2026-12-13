@@ -1,0 +1,324 @@
+<title>Pendulum Explained</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday learning, calm and clear
+   IDEA a physics lab bench: a real pendulum you can tune, with a stopwatch, explained at four school levels
+   PICTURE the swinging pendulum drawn large and live; undergrad adds a phase-space plot
+   COLOUR white ground, near-black ink, cobalt for the pendulum, orange for time, green for speed
+   TYPE system-ui (no web fonts)
+   LAYOUT laptop: title and level switch over a wide stage left, readout and sliders right; phone: title, levels, stage, readout, sliders */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1117);--ink:light-dark(#14161a,#eef0f4);--soft:light-dark(#5b6170,#a3a9b8);--line:light-dark(#e3e5ea,#262b36);--panel:light-dark(#f4f6fa,#161a23);--blue:light-dark(#2346ff,#6f86ff);--orange:light-dark(#e2560f,#ff8a4a);--green:light-dark(#0f9d58,#3fd08a);--stage:light-dark(#eef2ff,#121833)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.lede{color:var(--soft);margin:0;max-width:64ch;font-size:17px}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.levels span{width:100%;font-size:14px;color:var(--soft)}
+.lab{display:grid;gap:20px;margin-top:20px}
+@media(min-width:860px){.lab{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.fig{position:relative;min-height:420px;background:var(--stage);border-radius:14px;overflow:hidden}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;left:14px;top:12px;font-size:13px;color:var(--soft)}
+.side{display:flex;flex-direction:column;gap:14px}
+.clock{background:var(--panel);border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+.clock small{display:block;color:var(--soft);font-size:14px}
+.big{font:700 clamp(40px,6vw,60px)/1 system-ui,sans-serif;color:var(--orange);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big span{font-size:.45em;color:var(--soft);margin-left:4px}
+.cmp{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin-top:10px;font-size:14px;color:var(--soft)}
+.cmp b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl{background:var(--panel);border-radius:14px;padding:14px 18px;border:1px solid var(--line);display:grid;gap:12px}
+.row label{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:15px}
+.row label output{color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+input[type=range]{width:100%;height:32px;accent-color:var(--blue);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button{font:500 14px system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+.go button{flex:1 1 120px;border-radius:10px}
+.say{font-size:16px;margin:0;padding:12px 14px;border-left:4px solid var(--orange);background:var(--panel);border-radius:0 10px 10px 0}
+.energy{display:grid;gap:6px;font-size:14px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);align-items:center;gap:8px}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:6px}
+.phase{position:relative;height:220px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:16px}
+.phase canvas{position:absolute;inset:0;width:100%;height:100%}
+h2{font:700 clamp(24px,3vw,30px)/1.1 system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 14px}
+.facts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}
+.fact{background:var(--panel);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.fact h3{margin:0 0 4px;font-size:17px}
+.fact p{margin:0;color:var(--soft);font-size:15px}
+.fact .lvl{display:inline-block;font-size:13px;font-weight:600;margin-bottom:6px;padding:2px 8px;border-radius:999px;background:var(--bg)}
+.foot{font-size:14px;color:var(--soft);margin-top:18px}
+.eq{font:600 17px/1.4 system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.ink-blue{color:var(--blue)}.ink-orange{color:var(--orange)}.ink-green{color:var(--green)}.ink-soft{color:var(--soft)}.ink-line{color:var(--line)}.ink-text{color:var(--ink)}
+#probe{position:absolute;width:0;height:0;overflow:hidden}
+@media(max-width:600px){.fig{min-height:340px}}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1>How a pendulum swings</h1>
+  <p class="lede" id="lede"></p>
+  <div class="levels" id="levels" role="group" aria-label="Who is this for"><span>Who is this for?</span></div>
+
+  <div class="lab">
+    <div class="fig" id="fig"><canvas id="cv" aria-label="A pendulum swinging"></canvas><span class="tag" id="tag">Earth</span></div>
+
+    <div class="side">
+      <div class="clock" aria-live="polite">
+        <small id="Tlabel">One full swing (there and back) takes</small>
+        <div class="big" id="T">2.0<span id="Tunit">s</span></div>
+        <div class="cmp" id="cmp">
+          <span data-lv="h u">Simple formula</span><b data-lv="h u" id="Tsimple">2.01 s</b>
+          <span data-lv="u">Simple formula is off by</span><b data-lv="u" id="err">0.7%</b>
+          <span data-lv="m h u">Measured in this sim</span><b data-lv="m h u" id="Tmeas">waiting…</b>
+          <span>Swings so far</span><b id="count">0</b>
+        </div>
+      </div>
+
+      <div class="ctl">
+        <div class="row">
+          <label for="len"><span id="lenL">String length</span> <output id="lenO">1.00 m</output></label>
+          <input type="range" id="len" min="0.2" max="3" step="0.05" value="1">
+        </div>
+        <div class="row">
+          <label for="grav" id="gravLabel"><span id="gravL">Gravity</span> <output id="gravO" data-lv="m h u">9.81 m/s²</output></label>
+          <input type="range" id="grav" min="1" max="25" step="0.01" value="9.81" data-lv="m h u">
+          <div class="chips" id="planets"></div>
+        </div>
+        <div class="row" data-lv="h u">
+          <label for="ang">Starting angle <output id="angO">20°</output></label>
+          <input type="range" id="ang" min="5" max="80" step="1" value="20">
+        </div>
+        <div class="row" data-lv="m h u">
+          <label for="mass">Weight of the bob <output id="massO">1.0 kg</output></label>
+          <input type="range" id="mass" min="0.2" max="5" step="0.1" value="1">
+          <p>Try it: the bob gets bigger, but the swing time stays the same.</p>
+        </div>
+        <div class="go">
+          <button id="play">Pause</button>
+          <button id="reset">Let go again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap lab">
+  <div>
+    <p class="say" id="say"></p>
+    <div class="energy" style="margin-top:16px">
+      <div class="bar"><span id="peL">Height energy</span><div class="track"><div class="fill" id="pe" style="background:var(--blue)"></div></div></div>
+      <div class="bar"><span id="keL">Speed energy</span><div class="track"><div class="fill" id="ke" style="background:var(--green)"></div></div></div>
+      <p class="ink-soft" style="margin:4px 0 0" id="enText"></p>
+    </div>
+    <div class="phase" data-lv="u" id="phaseBox"><canvas id="ph" aria-label="Phase plot of angle against angular speed"></canvas></div>
+  </div>
+  <div>
+    <h2 id="factsH">What changes the swing time?</h2>
+    <div class="facts" id="facts"></div>
+    <div class="foot" id="foot"></div>
+  </div>
+</div></div>
+
+<div id="probe"><i class="ink-blue"></i><i class="ink-orange"></i><i class="ink-green"></i><i class="ink-soft"></i><i class="ink-line"></i><i class="ink-text"></i></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const planets=[["Moon",1.62],["Mars",3.71],["Earth",9.81],["Jupiter",24.79]];
+const LV={
+ y:{name:"Young learners",lede:"A pendulum is a weight on a string. Pull it to the side and let go. Watch it swing back and forth, all by itself!",
+    Tlabel:"One swing there and back takes about",lenL:"Long or short string",gravL:"Pick a place",peL:"Up high",keL:"Going fast",
+    en:"Up high, it slows down and stops. At the bottom, it goes fastest!",factsH:"What did we find?",
+    facts:[["orange","Yes!","Long string","A long string swings slowly, like a big swing at the park."],["orange","Yes!","The Moon","On the Moon, things fall gently, so it swings slowly."],["green","No!","Big or small ball","A big ball and a small ball swing the same. Surprise!"]],
+    foot:"Try this: count out loud each time it swings back to you."},
+ m:{name:"Middle school",lede:"A pendulum is a weight on a string. Gravity pulls it down, so it swings back and forth. Move the sliders and see what changes the swing time.",
+    Tlabel:"One full swing (there and back) takes",lenL:"String length",gravL:"Gravity",peL:"Height energy",keL:"Speed energy",
+    en:"At the top the bob is high and still. At the bottom it is low and fastest. The energy just swaps back and forth.",factsH:"What changes the swing time?",
+    facts:[["orange","Big effect","Length","Make the string 4 times longer and each swing takes 2 times as long."],["orange","Big effect","Gravity","On the Moon, gravity is weak, so the same pendulum swings about 2.5 times slower."],["green","No effect","Weight","A heavy bob needs more pull, and gravity pulls it harder by exactly that much."]],
+    foot:"Gravity is measured in m/s²: how much faster a falling thing gets every second. Planet values are rounded."},
+ h:{name:"High school",lede:"A simple pendulum trades potential energy for kinetic energy as it swings. Its period depends on length and gravity, but not on mass.",
+    Tlabel:"Period T (one full oscillation)",lenL:"Length L",gravL:"Gravitational acceleration g",peL:"Potential energy",keL:"Kinetic energy",
+    en:"Total energy stays the same: mgh at the top turns into ½mv² at the bottom.",factsH:"What changes the period?",
+    facts:[["orange","T ∝ √L","Length","4× the length gives 2× the period."],["orange","T ∝ 1/√g","Gravity","Weaker g means a longer period."],["blue","Small effect","Amplitude","The formula assumes small angles. Past about 20°, the real period is longer."],["green","No effect","Mass","Mass cancels: heavier bobs feel more force but need more force too."]],
+    foot:"<div class='eq'>T = 2π √(L / g)</div>This is the small-angle formula. Compare it with the measured period at 60°."},
+ u:{name:"Undergrad",lede:"The nonlinear pendulum, solved numerically (RK4). Compare the small-angle approximation with the exact period and watch the orbit in phase space.",
+    Tlabel:"Exact period T (elliptic integral)",lenL:"Length L",gravL:"Gravitational acceleration g",peL:"Potential U",keL:"Kinetic K",
+    en:"U + K is conserved (no damping). The phase plot below shows θ against ω: a closed orbit means periodic motion.",factsH:"Beyond the small-angle model",
+    facts:[["orange","Nonlinear","Equation of motion","θ̈ = −(g/L) sin θ. The approximation sin θ ≈ θ gives simple harmonic motion."],["blue","Grows with θ₀","Exact period","T = 4√(L/g) K(k), k = sin(θ₀/2). Computed here with the arithmetic-geometric mean."],["green","Conserved","Energy","E = ½mL²ω² + mgL(1 − cos θ). Mass scales E but not T."],["orange","At 180°","Separatrix","Near the top, the period goes to infinity: the orbit becomes the separatrix in phase space."]],
+    foot:"<div class='eq'>T = 2π√(L/g) / AGM(1, cos(θ₀/2))</div>Measured period comes from timing zero crossings of the RK4 solution (dt ≈ 2 ms)."}
+};
+const st={lv:"m",L:1,g:9.81,a0:20,m:1,th:0,w:0,t:0,run:true,lastCross:null,periods:[],count:0,trail:[],ph:[]};
+const cv=$('cv'),fig=$('fig'),ctx=cv.getContext('2d'),ph=$('ph'),pctx=ph.getContext('2d');
+let W=0,H=0,PW=0,PH=0,dpr=1;
+
+$('levels').insertAdjacentHTML('beforeend',Object.entries(LV).map(([k,v])=>`<button data-lv-key="${k}">${v.name}</button>`).join(''));
+$('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLevel(b.dataset.lvKey,true);});
+$('planets').innerHTML=planets.map(([n,g])=>`<button data-g="${g}" data-n="${n}">${n}</button>`).join('');
+$('planets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('grav').value=b.dataset.g;update(true);});
+
+function agm(a,b){for(let i=0;i<20;i++){const x=(a+b)/2,y=Math.sqrt(a*b);a=x;b=y;}return a;}
+function simpleT(){return 2*Math.PI*Math.sqrt(st.L/st.g);}
+function exactT(){return simpleT()/agm(1,Math.cos(st.a0*Math.PI/360));}
+function placeName(){const p=planets.find(([,g])=>Math.abs(g-st.g)<0.02);return p?p[0]:'Custom gravity';}
+
+function setLevel(k,push){
+  st.lv=k;const v=LV[k];
+  document.querySelectorAll('[data-lv]').forEach(el=>{el.hidden=!el.dataset.lv.split(' ').includes(k);});
+  document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('on',b.dataset.lvKey===k));
+  $('lede').textContent=v.lede;$('Tlabel').textContent=v.Tlabel;$('lenL').textContent=v.lenL;$('gravL').textContent=v.gravL;
+  $('peL').textContent=v.peL;$('keL').textContent=v.keL;$('enText').textContent=v.en;$('factsH').textContent=v.factsH;
+  $('facts').innerHTML=v.facts.map(([c,lvl,h,p])=>`<div class="fact"><span class="lvl ink-${c}">${lvl}</span><h3>${h}</h3><p>${p}</p></div>`).join('');
+  $('foot').innerHTML=v.foot;
+  if(k==='y'||k==='m'){$('ang').value=20;}
+  if(k==='y'){$('mass').value=1;if(!planets.some(([,g])=>Math.abs(g-+$('grav').value)<0.02))$('grav').value=9.81;}
+  if(push){try{history.replaceState(null,'','#'+v.name.toLowerCase().replace(/ /g,'-'));}catch(e){}}
+  resizePh();update(true);
+}
+
+function say(){
+  const diff=(exactT()/simpleT()-1)*100,lv=st.lv;let s;
+  if(lv==='y'){
+    if(st.g<3)s='On the Moon, it swings slowly, like floating.';
+    else if(st.g>15)s='On Jupiter, gravity pulls hard, so it swings fast!';
+    else if(st.L>2)s='A long string makes a slow, lazy swing.';
+    else if(st.L<0.5)s='A short string makes a quick, busy swing.';
+    else s='Try a long string, then a short one. Which is faster?';
+  }else if(lv==='u'){
+    s=`At θ₀ = ${st.a0}°, the small-angle formula underestimates T by ${diff.toFixed(2)}%. Push θ₀ to 80° and watch the orbit stretch.`;
+  }else{
+    if(st.a0>30)s=`At ${st.a0}° the swing is wide, so it is about ${diff.toFixed(0)}% slower than the simple formula says.`;
+    else if(st.g<3)s='Weak gravity pulls gently, so the bob swings slowly.';
+    else if(st.g>15)s='Strong gravity pulls hard, so the bob swings fast.';
+    else if(st.L>2)s='A long string means a long trip, so each swing takes longer.';
+    else if(st.L<0.5)s='A short string means a short trip, so it swings quickly.';
+    else s=lv==='h'?'Period grows with √L and shrinks with √g. Try 4× the length.':'Longer string, slower swing. Stronger gravity, faster swing.';
+  }
+  $('say').textContent=s;
+}
+
+function update(restart){
+  st.L=+$('len').value;st.g=+$('grav').value;st.a0=+$('ang').value;st.m=+$('mass').value;
+  const y=st.lv==='y';
+  $('lenO').textContent=y?(st.L>2?'long':st.L<0.5?'short':'medium'):st.L.toFixed(2)+' m';
+  $('gravO').textContent=st.g.toFixed(2)+' m/s²';
+  $('angO').textContent=st.a0+'°';
+  $('massO').textContent=st.m.toFixed(1)+' kg';
+  const T=exactT();
+  $('T').firstChild.nodeValue=y?String(Math.max(1,Math.round(T))):st.lv==='u'?T.toFixed(3):T.toFixed(2);
+  $('Tunit').textContent=y?(Math.round(T)===1?'second':'seconds'):'s';
+  $('Tsimple').textContent=simpleT().toFixed(st.lv==='u'?3:2)+' s';
+  $('err').textContent=((T/simpleT()-1)*100).toFixed(2)+'%';
+  $('tag').textContent=placeName();
+  document.querySelectorAll('#planets button').forEach(b=>b.classList.toggle('on',b.dataset.n===placeName()));
+  say();
+  if(restart)letGo();
+}
+
+function letGo(){st.th=st.a0*Math.PI/180;st.w=0;st.t=0;st.lastCross=null;st.periods=[];st.count=0;st.trail=[];st.ph=[];$('Tmeas').textContent='waiting…';$('count').textContent='0';}
+
+['len','grav','ang'].forEach(id=>$(id).addEventListener('input',()=>update(true)));
+$('mass').addEventListener('input',()=>update(false));
+$('reset').addEventListener('click',()=>{letGo();if(!st.run)toggle();});
+$('play').addEventListener('click',toggle);
+function toggle(){st.run=!st.run;$('play').textContent=st.run?'Pause':'Play';}
+
+function acc(th){return -(st.g/st.L)*Math.sin(th);}
+function step(dt){
+  const th=st.th,w=st.w;
+  const k1t=w,k1w=acc(th);
+  const k2t=w+k1w*dt/2,k2w=acc(th+k1t*dt/2);
+  const k3t=w+k2w*dt/2,k3w=acc(th+k2t*dt/2);
+  const k4t=w+k3w*dt,k4w=acc(th+k3t*dt);
+  const nth=th+dt*(k1t+2*k2t+2*k3t+k4t)/6,nw=w+dt*(k1w+2*k2w+2*k3w+k4w)/6;
+  if(th<0&&nth>=0){
+    const tc=st.t+dt*(-th/(nth-th));
+    if(st.lastCross!==null){st.periods.push(tc-st.lastCross);if(st.periods.length>3)st.periods.shift();
+      const avg=st.periods.reduce((a,b)=>a+b,0)/st.periods.length;$('Tmeas').textContent=avg.toFixed(st.lv==='u'?3:2)+' s';}
+    st.lastCross=tc;st.count++;$('count').textContent=st.count;
+  }
+  st.th=nth;st.w=nw;st.t+=dt;
+}
+
+function colors(){const c=[...document.querySelectorAll('#probe i')].map(e=>getComputedStyle(e).color);return{blue:c[0],orange:c[1],green:c[2],soft:c[3],line:c[4],ink:c[5]};}
+
+function resize(){dpr=window.devicePixelRatio||1;W=fig.clientWidth;H=fig.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+function resizePh(){PW=ph.clientWidth;PH=ph.clientHeight;ph.width=Math.max(1,PW*dpr);ph.height=Math.max(1,PH*dpr);pctx.setTransform(dpr,0,0,dpr,0,0);}
+const ro=new ResizeObserver(resize);ro.observe(fig);resize();
+const ro2=new ResizeObserver(resizePh);ro2.observe($('phaseBox'));
+
+function drawPhase(c){
+  if(st.lv!=='u'||!PW)return;
+  pctx.clearRect(0,0,PW,PH);
+  const a=st.a0*Math.PI/180,wmax=Math.sqrt(2*st.g/st.L*(1-Math.cos(a)))||1;
+  const cx=PW/2,cy=PH/2,sx=(PW/2-36)/a,sy=(PH/2-28)/wmax;
+  pctx.strokeStyle=c.soft;pctx.lineWidth=1;
+  pctx.beginPath();pctx.moveTo(24,cy);pctx.lineTo(PW-12,cy);pctx.moveTo(cx,12);pctx.lineTo(cx,PH-12);pctx.stroke();
+  pctx.fillStyle=c.soft;pctx.font='13px system-ui,sans-serif';
+  pctx.textAlign='right';pctx.fillText('θ',PW-14,cy-6);pctx.textAlign='left';pctx.fillText('ω',cx+6,20);
+  pctx.fillText('Phase space',12,PH-10);
+  pctx.strokeStyle=c.blue;pctx.lineWidth=2;pctx.beginPath();
+  st.ph.forEach((p,i)=>{const x=cx+p[0]*sx,y=cy-p[1]*sy;i?pctx.lineTo(x,y):pctx.moveTo(x,y);});pctx.stroke();
+  pctx.fillStyle=c.orange;pctx.beginPath();pctx.arc(cx+st.th*sx,cy-st.w*sy,5,0,7);pctx.fill();
+}
+
+function draw(){
+  const c=colors();
+  ctx.clearRect(0,0,W,H);
+  const px=W/2,py=48;
+  const scale=Math.min((H-py-40)/3.1,(W/2-30)/3.1);
+  const r=8+Math.sqrt(st.m)*7;
+  const len=st.L*scale;
+  ctx.fillStyle=c.ink;ctx.fillRect(px-60,py-10,120,6);
+  ctx.strokeStyle=c.soft;ctx.lineWidth=1;
+  for(let i=-56;i<=56;i+=10){ctx.beginPath();ctx.moveTo(px+i,py-10);ctx.lineTo(px+i-6,py-18);ctx.stroke();}
+  ctx.setLineDash([4,6]);ctx.globalAlpha=.5;
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py+len+r+8);ctx.stroke();
+  const a=st.a0*Math.PI/180;
+  ctx.beginPath();ctx.arc(px,py,len,Math.PI/2-a,Math.PI/2+a);ctx.stroke();
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+  ctx.fillStyle=c.soft;ctx.font='13px system-ui,sans-serif';ctx.textAlign='left';
+  if(st.lv==='h'||st.lv==='u')ctx.fillText(`θ₀ = ${st.a0}°`,px+Math.sin(a)*len+r+8,py+Math.cos(a)*len+4);
+  st.trail.forEach((p,i)=>{ctx.globalAlpha=(i/st.trail.length)*.25;ctx.fillStyle=c.blue;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();});
+  ctx.globalAlpha=1;
+  const bx=px+Math.sin(st.th)*len,by=py+Math.cos(st.th)*len;
+  ctx.strokeStyle=c.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(bx,by);ctx.stroke();
+  ctx.fillStyle=c.ink;ctx.beginPath();ctx.arc(px,py,4,0,7);ctx.fill();
+  ctx.fillStyle=c.blue;ctx.beginPath();ctx.arc(bx,by,r,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(bx-r*.35,by-r*.35,r*.35,0,7);ctx.fill();
+  if(st.lv!=='y'){
+    const rx=Math.max(24,px-Math.sin(a)*len-70);
+    ctx.strokeStyle=c.orange;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rx,py);ctx.lineTo(rx,py+len);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(rx-5,py);ctx.lineTo(rx+5,py);ctx.moveTo(rx-5,py+len);ctx.lineTo(rx+5,py+len);ctx.stroke();
+    ctx.fillStyle=c.orange;ctx.textAlign='left';ctx.fillText((st.lv==='m'?'':'L = ')+st.L.toFixed(2)+' m',rx+8,py+len/2);
+  }
+  const gx=W-34,gl=Math.min(90,14+st.g*3.2);
+  ctx.strokeStyle=c.green;ctx.fillStyle=c.green;ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(gx,py+10);ctx.lineTo(gx,py+10+gl);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(gx-7,py+gl);ctx.lineTo(gx+7,py+gl);ctx.lineTo(gx,py+gl+14);ctx.fill();
+  ctx.textAlign='right';ctx.fillText(st.lv==='y'?'pull down':st.lv==='m'?'gravity':'g',gx-12,py+20);
+  const h=1-Math.cos(st.th),h0=1-Math.cos(a);
+  const pe=h0>0?Math.min(1,h/h0):0;
+  $('pe').style.width=(pe*100)+'%';$('ke').style.width=((1-pe)*100)+'%';
+  if(st.run){st.trail.push([bx,by]);if(st.trail.length>14)st.trail.shift();st.ph.push([st.th,st.w]);if(st.ph.length>400)st.ph.shift();}
+  drawPhase(c);
+}
+
+let last=performance.now();
+function loop(now){
+  let dt=Math.min(.05,(now-last)/1000);last=now;
+  if(st.run){const n=Math.ceil(dt/(1/480));for(let i=0;i<n;i++)step(dt/n);}
+  draw();requestAnimationFrame(loop);
+}
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){st.run=false;$('play').textContent='Play';}
+const fromHash={'#young-learners':'y','#middle-school':'m','#high-school':'h','#undergrad':'u'}[location.hash];
+setLevel(fromHash||'m',false);requestAnimationFrame(loop);
+}
+</script>
