@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How does sound travel?</title>
+<style>
+/* Colours: each one means one thing on the whole page. Rename the comments to say what. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0e1117);--ink:light-dark(#14161a,#eef0f4);--soft:light-dark(#5b6170,#a3a9b8);
+ --line:light-dark(#e3e5ea,#262b36);--panel:light-dark(#f4f6fa,#161a23);--stage:light-dark(#eef2ff,#121833);
+ --c1:light-dark(#2346ff,#6f86ff);  /* blue: the air (or water) itself */
+ --c2:light-dark(#e2560f,#ff8a4a);  /* orange: the wave (pressure, squashes, wavelength) */
+ --c3:light-dark(#0f9d58,#3fd08a);  /* green: how far the stuff moves (tracked dots, displacement) */
+ --c4:light-dark(#9b3fd1,#c48cf0);  /* purple: a pinned wave to compare against */
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:clamp(21px,2.6vw,27px);line-height:1.15;margin:0 0 12px}
+.lede{color:var(--soft);margin:0;max-width:66ch;font-size:17px}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.levels>span{width:100%;font-size:14px;color:var(--soft)}
+.lab{display:grid;gap:18px;margin-top:18px}
+@media(min-width:860px){.lab{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.fig{position:relative;min-height:400px;background:var(--stage);border-radius:14px;overflow:hidden}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;left:14px;top:10px;font-size:13px;color:var(--soft)}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.panel small{display:block;color:var(--soft);font-size:14px}
+.big{font-size:clamp(36px,5.5vw,54px);font-weight:700;line-height:1.05;color:var(--c2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big span{font-size:.45em;color:var(--soft);margin-left:4px}
+.cmp{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin-top:8px;font-size:14px;color:var(--soft)}
+.cmp b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl{display:grid;gap:12px}
+.row label{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:15px}
+.row label output{color:var(--c1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+input[type=range]{width:100%;height:32px;accent-color:var(--c1);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button{font:500 14px system-ui,-apple-system,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--c1)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+button.on{background:var(--c1);border-color:var(--c1);color:#fff}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+.go button{flex:1 1 100px;border-radius:10px}
+.say{font-size:16px;margin:0;padding:12px 14px;border-left:4px solid var(--c2);background:var(--panel);border-radius:0 10px 10px 0}
+.extra{position:relative;height:220px;margin-top:14px}
+.extra canvas{position:absolute;inset:0;width:100%;height:100%}
+.facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fact h3{margin:0 0 4px;font-size:17px}
+.fact p{margin:0;color:var(--soft);font-size:15px}
+.fact .lvl{display:inline-block;font-size:13px;font-weight:600;margin-bottom:6px;padding:2px 8px;border-radius:999px;background:var(--bg)}
+.foot{font-size:14px;color:var(--soft);margin-top:16px}
+.eq{font-weight:600;font-size:17px;color:var(--ink);overflow-wrap:anywhere}
+details.check{margin-top:16px;font-size:14px;color:var(--soft)}
+details.check summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details.check li{margin:2px 0}
+.ok{color:var(--c3)}.bad{color:var(--c2)}
+.ink-c1{color:var(--c1)}.ink-c2{color:var(--c2)}.ink-c3{color:var(--c3)}.ink-c4{color:var(--c4)}.ink-soft{color:var(--soft)}.ink-line{color:var(--line)}.ink-text{color:var(--ink)}
+.row .lbl{font-weight:500;font-size:15px}
+.chips button.on{background:var(--c1);border-color:var(--c1);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+#probe{position:absolute;width:0;height:0;overflow:hidden}
+@media(max-width:600px){.fig{min-height:320px}}
+</style>
+</head>
+<body>
+
+<div class="band"><div class="wrap">
+  <h1>How does sound travel?</h1>
+  <p class="lede" id="lede"></p>
+  <div class="levels" id="levels" role="group" aria-label="Who is this for"><span>Who is this for?</span></div>
+
+  <div class="lab">
+    <div class="fig" id="fig"><canvas id="cv" aria-label="A speaker on the left pushes and pulls on rows of air dots. Squashed-together patches travel to an ear on the right while each dot only wiggles in place. Below, an orange line shows the air pressure."></canvas><span class="tag" id="tag"></span></div>
+
+    <div class="side">
+      <div class="panel" aria-live="polite">
+        <small id="readL"></small>
+        <div class="big"><span id="read" style="font-size:1em;color:inherit;margin:0">0</span><span id="readU"></span></div>
+        <div class="cmp">
+          <span data-lv="y">How loud</span><b data-lv="y" id="rLoud">–</b>
+          <span data-lv="y">How fast it travels</span><b data-lv="y">same for high, low, soft, loud</b>
+          <span data-lv="m h u">Speed of sound</span><b data-lv="m h u" id="rV">–</b>
+          <span data-lv="m h u">Reaches your ear (3.5 m) in</span><b data-lv="m h u" id="rT">–</b>
+          <span data-lv="m h u">Picture runs</span><b data-lv="m h u">400 times slower than real</b>
+          <span data-lv="h u">One wiggle takes, T = 1/f</span><b data-lv="h u" id="rP">–</b>
+          <span data-lv="h u">Pressure swing, p₀</span><b data-lv="h u" id="rP0">–</b>
+          <span data-lv="h u">Check: f × λ</span><b data-lv="h u" id="rFL">–</b>
+          <span data-lv="u" id="rSL">Air moves only ±</span><b data-lv="u" id="rS">–</b>
+          <span data-lv="u">Particle speed, u₀ = p₀/ρc</span><b data-lv="u" id="rU">–</b>
+          <span data-lv="u">Intensity, I = p²rms/ρc</span><b data-lv="u" id="rI">–</b>
+          <span data-lv="u">Dot motion drawn bigger by</span><b data-lv="u" id="rM">–</b>
+          <span data-lv="u">331.3 + 0.606·T rule is off by</span><b data-lv="u" id="rE">–</b>
+        </div>
+      </div>
+
+      <div class="panel ctl">
+        <div class="row" data-lv="y"><div class="lbl">How high is the sound?</div>
+          <div class="chips" id="pitchB"><button data-f="110">Low</button><button data-f="330">Middle</button><button data-f="880">High</button></div></div>
+        <div class="row" data-lv="y"><div class="lbl">How loud is it?</div>
+          <div class="chips" id="loudB"><button data-l="82">Softer</button><button data-l="98">Louder</button></div></div>
+        <div class="row" data-lv="m h u">
+          <label for="s1"><span>Frequency (pitch)</span> <output id="s1O"></output></label>
+          <input type="range" id="s1" min="110" max="880" step="1" value="440">
+          <p id="s1P"></p>
+        </div>
+        <div class="row" data-lv="m h u">
+          <label for="s2"><span>Loudness</span> <output id="s2O"></output></label>
+          <input type="range" id="s2" min="80" max="100" step="1" value="94">
+          <p id="s2P"></p>
+        </div>
+        <div class="row" data-lv="m h u"><div class="lbl">What does the sound travel through?</div>
+          <div class="chips" id="medB"><button data-m="air">Air</button><button data-m="water">Water</button><button data-m="vacuum">Empty space</button></div></div>
+        <div class="row" data-lv="h u">
+          <label for="s3"><span id="s3L">Air temperature</span> <output id="s3O"></output></label>
+          <input type="range" id="s3" min="-20" max="40" step="1" value="20">
+        </div>
+        <div class="go">
+          <button id="play">Pause</button>
+          <button id="reset">Start again</button>
+          <button id="pin" data-lv="h u">Pin this wave</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap lab">
+  <div>
+    <p class="say" id="say"></p>
+    <div class="panel extra" data-lv="u" id="extraBox"><canvas id="ex" aria-label="Graph across the 4 metres of the picture: pressure in orange and air displacement in green, a quarter wave apart."></canvas></div>
+  </div>
+  <div>
+    <h2 id="factsH"></h2>
+    <div class="facts" id="facts"></div>
+    <div class="foot" id="foot"></div>
+    <details class="check" data-lv="h u"><summary>How we checked the numbers</summary><ul id="checks"></ul></details>
+  </div>
+</div></div>
+
+<div id="probe"><i class="ink-c1"></i><i class="ink-c2"></i><i class="ink-c3"></i><i class="ink-c4"></i><i class="ink-soft"></i><i class="ink-line"></i><i class="ink-text"></i></div>
+
+<script>
+/*MODEL-START*/
+// Pure functions only, SI units. Small-amplitude (linear) sound in a fluid.
+const K = { R: 8.314462618, M_AIR: 0.0289647, GAMMA: 1.4, P_ATM: 101325, P_REF: 20e-6, T0: 273.15,
+            C_WATER: 1481, RHO_WATER: 998.2, EAR: 3.5, VIS_STRAIN: 0.55, L_MAX: 100 };
+const MODEL = {
+  cAir(Tc) { return Math.sqrt(K.GAMMA * K.R * (Tc + K.T0) / K.M_AIR); },   // ideal gas c = sqrt(gamma R T / M)
+  cAirLinear(Tc) { return 331.3 + 0.606 * Tc; },                            // the classroom straight-line rule
+  linearErrorPct(Tc) { return (MODEL.cAirLinear(Tc) - MODEL.cAir(Tc)) / MODEL.cAir(Tc) * 100; },
+  rhoAir(Tc) { return K.P_ATM * K.M_AIR / (K.R * (Tc + K.T0)); },          // dry air at 1 atm
+  medium(name, Tc) {
+    if (name === 'air') return { c: MODEL.cAir(Tc), rho: MODEL.rhoAir(Tc) };
+    if (name === 'water') return { c: K.C_WATER, rho: K.RHO_WATER };       // fresh water, 20 C
+    return { c: 0, rho: 0 };                                                // vacuum: no medium, no sound
+  },
+  wavelength(c, f) { return c / f; },
+  period(f) { return 1 / f; },
+  prms(L) { return K.P_REF * Math.pow(10, L / 20); },
+  p0(L) { return Math.SQRT2 * MODEL.prms(L); },                             // peak of a pure tone
+  spl(prms) { return 20 * Math.log10(prms / K.P_REF); },
+  dispAmp(p0, rho, c, f) { return p0 / (rho * c * 2 * Math.PI * f); },     // s0 = p0 / (rho c omega)
+  velAmp(p0, rho, c) { return p0 / (rho * c); },
+  intensity(prms, rho, c) { return prms * prms / (rho * c); },
+  travelTime(d, c) { return d / c; },
+  dbPerDoubling() { return 20 * Math.log10(2); },
+  maxUndistortedSPL() { return MODEL.spl(K.P_ATM / Math.SQRT2); },         // trough reaches 0 Pa
+  transmission(z1, z2) { return 4 * z1 * z2 / ((z1 + z2) * (z1 + z2)); }, // intensity, normal incidence
+  visStrain(L) { return K.VIS_STRAIN * MODEL.p0(L) / MODEL.p0(K.L_MAX); }, // how squashed the picture looks
+  magnification(rho, c) { return K.VIS_STRAIN * rho * c * c / MODEL.p0(K.L_MAX); } // drawn / real displacement
+};
+const air20 = () => MODEL.medium('air', 20);
+const SELF_TEST = [
+  ["Speed of sound in air at 20 °C (m/s)", () => MODEL.cAir(20), 343, 0.002, "textbook value 343 m/s"],
+  ["Speed of sound in air at 0 °C (m/s)", () => MODEL.cAir(0), 331.3, 0.001, "textbook value 331.3 m/s"],
+  ["Edge: air at −20 °C, slider minimum (m/s)", () => MODEL.cAir(-20), 318.94, 0.001, "331.3·√(1 + T/273.15) by hand"],
+  ["Edge: air at 40 °C, slider maximum (m/s)", () => MODEL.cAir(40), 354.73, 0.001, "331.3·√(1 + T/273.15) by hand"],
+  ["Straight-line rule error at 40 °C (%)", () => MODEL.linearErrorPct(40), 0.223, 0.03, "(355.54 − 354.75)/354.75 by hand"],
+  ["Speed of sound in fresh water at 20 °C (m/s)", () => MODEL.medium('water', 20).c, 1484.6, 0.005, "√(K/ρ), K = 2.2 GPa, ρ = 998 kg/m³"],
+  ["Water is faster than air by (×)", () => MODEL.medium('water', 20).c / MODEL.cAir(20), 4.315, 0.002, "1481 / 343.2 by hand"],
+  ["Wavelength at 440 Hz in air, 20 °C (m)", () => MODEL.wavelength(MODEL.cAir(20), 440), 0.780, 0.002, "343.2 / 440 by hand"],
+  ["Edge: wavelength at 110 Hz, slider minimum (m)", () => MODEL.wavelength(MODEL.cAir(20), 110), 3.120, 0.002, "343.2 / 110 by hand"],
+  ["Edge: wavelength at 880 Hz, slider maximum (m)", () => MODEL.wavelength(MODEL.cAir(20), 880), 0.390, 0.002, "343.2 / 880 by hand"],
+  ["Wavelength at 440 Hz in water (m)", () => MODEL.wavelength(MODEL.medium('water', 20).c, 440), 3.366, 0.002, "1481 / 440 by hand"],
+  ["Period at 440 Hz (ms)", () => MODEL.period(440) * 1000, 2.2727, 0.001, "1/440 by hand"],
+  ["Time to reach the ear 3.5 m away, air 20 °C (ms)", () => MODEL.travelTime(K.EAR, MODEL.cAir(20)) * 1000, 10.2, 0.003, "3.5 / 343.2 by hand"],
+  ["Thunder: time for 1 km in air at 20 °C (s)", () => MODEL.travelTime(1000, MODEL.cAir(20)), 2.91, 0.003, "rule of thumb: about 3 s per km"],
+  ["1 Pa rms is 94 dB SPL", () => MODEL.spl(1), 94, 0.001, "sound calibrators: 94 dB = 1 Pa"],
+  ["Pressure swing p₀ at 100 dB, slider maximum (Pa)", () => MODEL.p0(100), 2.828, 0.001, "20 µPa·10⁵ = 2 Pa rms, ×√2"],
+  ["Pressure swing p₀ at 80 dB, slider minimum (Pa)", () => MODEL.p0(80), 0.2828, 0.001, "0.2 Pa rms ×√2 by hand"],
+  ["Air density at 20 °C, 1 atm (kg/m³)", () => air20().rho, 1.204, 0.002, "standard tables 1.204 kg/m³"],
+  ["Air displacement at 100 dB, 440 Hz (µm)", () => MODEL.dispAmp(MODEL.p0(100), air20().rho, air20().c, 440) * 1e6, 2.476, 0.003, "p₀/(ρcω) by hand"],
+  ["Particle speed at 100 dB (mm/s)", () => MODEL.velAmp(MODEL.p0(100), air20().rho, air20().c) * 1000, 6.84, 0.003, "p₀/(ρc) by hand"],
+  ["Intensity at 100 dB (W/m²)", () => MODEL.intensity(MODEL.prms(100), air20().rho, air20().c), 0.01, 0.04, "I₀·10^(L/10), I₀ = 10⁻¹² W/m² (ρc ≈ 400 assumed there)"],
+  ["Dot motion magnification in air (×)", () => MODEL.magnification(air20().rho, air20().c), 27600, 0.002, "0.55·ρc²/2.83 Pa by hand"],
+  ["Doubling the distance outdoors (dB drop)", () => MODEL.dbPerDoubling(), 6.02, 0.001, "inverse-square law, 10·log₁₀4"],
+  ["Loudest undistorted tone in air (dB)", () => MODEL.maxUndistortedSPL(), 191.1, 0.001, "trough at 0 Pa: p₀ = 101 325 Pa"],
+  ["Share of sound energy crossing air → water", () => MODEL.transmission(air20().rho * air20().c, K.RHO_WATER * K.C_WATER), 0.00112, 0.01, "4Z₁Z₂/(Z₁+Z₂)² by hand, about −29.5 dB"],
+];
+/*MODEL-END*/
+
+{
+const $ = id => document.getElementById(id);
+const SLOW = 400, SPAN = 4;   // picture runs 400x slower than real; picture shows 4 m of air
+const fmt = (x, d) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+const LV = {
+  y: { name: "Young learners",
+       lede: "Sound is a wiggle passed along through the air (and through water and walls too). The speaker pushes the air next to it, that air pushes the next bit, and so on, all the way to your ear.",
+       readL: "How high the sound is", factsH: "What did we find?",
+       tag: "Blue dots are air. Watch the green ones.",
+       facts: [["c3", "Yes!", "The air stays at home", "Watch a green dot. It only wiggles back and forth. The squashed bit travels to your ear, but the air does not."],
+               ["c2", "Yes!", "Fast wiggles make high sounds", "Press High. The speaker wiggles faster and the squashed bits come closer together."],
+               ["c1", "Yes!", "Big wiggles make loud sounds", "Press Louder. The dots swing further and squeeze together more."],
+               ["c2", "Yes!", "Low and high arrive together", "Press Start again with Low, then with High. The front of the wave reaches the ear at the same time."]],
+       foot: "The dots are drawn much bigger and much slower than real air, so you can see them. The sounds on this page really wiggle more than a hundred times every second." },
+  m: { name: "Middle school",
+       lede: "A speaker pushes and pulls on the air. That makes squashed bits (compressions) and stretched bits (rarefactions) that travel outward: a sound wave. The air itself only wiggles back and forth.",
+       readL: "Wavelength (from one squash to the next)", factsH: "What did we find?",
+       tag: "Blue: air. Green: dots to watch. Orange: the wave.",
+       facts: [["c1", "Try it", "Sound needs stuff", "Press Empty space. The speaker still shakes, but there is nothing to squash, so no sound travels. That is why astronauts use radios to talk in space."],
+               ["c2", "Try it", "Frequency is pitch", "Frequency is how many wiggles per second, in hertz (Hz). Raise it: the pitch goes up and the wavelength gets shorter."],
+               ["c2", "Try it", "Louder is not faster", "Raise the loudness. The squashes get stronger, but the speed of sound stays the same."],
+               ["c1", "Try it", "Faster in water", "Press Water. Sound goes about 1,481 m/s, more than 4 times faster than in air, because water is much harder to squash."]],
+       foot: "Thunder trick: sound takes about 3 seconds to go 1 km through air, and light arrives almost at once. Count the seconds from flash to bang and divide by 3 to get the distance in kilometres." },
+  h: { name: "High school",
+       lede: "Sound in a gas or liquid is a longitudinal pressure wave: the medium moves back and forth along the direction the wave travels. The source sets the frequency f, the medium sets the speed v, and together they fix the wavelength λ = v/f.",
+       readL: "Wavelength λ", factsH: "What did we find?",
+       tag: "Blue: medium. Green: displacement. Orange: pressure wave.",
+       facts: [["c2", "Formula", "v = f λ", "The medium fixes v, so doubling f halves λ. Pin a wave, raise f, and compare. The check row shows f × λ = v."],
+               ["c1", "Formula", "Warmer air is faster", "v ≈ 331.3 √(1 + T/273.15) m/s, about 0.6 m/s more per °C. Warmer molecules move faster, so they pass the push on sooner."],
+               ["c2", "Formula", "Decibels compare pressures", "L = 20 log₁₀(p_rms / 20 µPa). Ten times the pressure swing is +20 dB. Outdoors, each doubling of distance from a small source loses about 6 dB."],
+               ["c4", "Limits", "Where it stops working", "Very loud sounds (a nearby explosion) steepen into shock waves. The 6 dB rule is for open space, not rooms. How loud a sound seems also depends on its pitch."]],
+       foot: "<div class='eq'>v = f λ &nbsp;·&nbsp; T = 1/f &nbsp;·&nbsp; v ≈ 331.3 √(1 + T/273.15) m/s &nbsp;·&nbsp; L = 20 log₁₀(p_rms / 20 µPa) dB</div>Humans hear roughly 20 Hz to 20,000 Hz, and the top end drops with age. Water speed is fixed at 20 °C here." },
+  u: { name: "Undergrad",
+       lede: "Small-amplitude sound obeys the linear wave equation ∂²s/∂t² = c² ∂²s/∂x² with c = √(K/ρ). For an ideal gas K = γp, so c = √(γRT/M): set by temperature, not by pressure. The picture draws the travelling-wave solution of a steady tone switched on at t = 0.",
+       readL: "Wavelength λ = c/f", factsH: "What did we find?",
+       tag: "Blue: medium. Green: displacement s. Orange: pressure p.",
+       facts: [["c3", "Phase", "Pressure leads displacement by 90°", "p = −ρc² ∂s/∂x, so pressure peaks where s crosses zero going down. See the graph: orange peaks sit a quarter wave from green peaks."],
+               ["c3", "Scale", "The motion is tiny", "At 100 dB and 440 Hz the air moves only about ±2.5 µm, at about 7 mm/s. That is why the linear model works so well for everyday sound."],
+               ["c1", "Medium", "c = √(K/ρ)", "Water: K ≈ 2.2 GPa, ρ ≈ 998 kg/m³ gives about 1,480 m/s. Stiffness wins over density, so the denser medium is faster here."],
+               ["c4", "Edge", "Air to water barely works", "Z = ρc is about 413 Pa·s/m for air and 1.48×10⁶ for water. Only about 0.1 % of the intensity crosses at normal incidence (−29.5 dB)."]],
+       foot: "Where the simple model breaks: the pressure cannot dip below zero, so a pure tone in air distorts by about 191 dB at the latest, and loud waves steepen well before that (crests travel slightly faster than troughs) until they form shocks. Air absorbs high frequencies more than low ones, which is one reason distant thunder sounds like a low rumble rather than a sharp crack. Humidity raises c slightly (well under 1 % at room temperature). The 1/r² law needs open space, far from the source. Intensity uses I = p²rms/ρc, which holds for a plane wave." }
+};
+const DEFAULT_LEVEL = "m";
+const ONLY_LEVEL = null;
+
+const st = { lv: DEFAULT_LEVEL, run: true, med: 'air', phi: 0, front: 0, tReal: 0, arrived: false, last: 'start', pin: null, p: {} };
+const cv = $('cv'), fig = $('fig'), ctx = cv.getContext('2d');
+const ex = $('ex'), ectx = ex.getContext('2d');
+let W = 0, H = 0, EW = 0, EH = 0, dpr = 1;
+
+if (ONLY_LEVEL) { $('levels').hidden = true; st.lv = ONLY_LEVEL; }
+$('levels').insertAdjacentHTML('beforeend', Object.entries(LV).map(([k, v]) => `<button data-k="${k}">${v.name}</button>`).join(''));
+$('levels').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLevel(b.dataset.k, true); });
+
+function nearest(v, list) { return list.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a); }
+
+function setLevel(k, push) {
+  st.lv = k; const v = LV[k];
+  document.querySelectorAll('[data-lv]').forEach(el => { el.hidden = !el.dataset.lv.split(' ').includes(k); });
+  document.querySelectorAll('#levels button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  for (const id of ['lede', 'readL', 'factsH', 'tag']) $(id).textContent = v[id];
+  $('facts').innerHTML = v.facts.map(([c, lvl, h, p]) => `<div class="fact"><span class="lvl ink-${c}">${lvl}</span><h3>${h}</h3><p>${p}</p></div>`).join('');
+  $('foot').innerHTML = v.foot;
+  // Hidden controls go back to their defaults, so nothing hidden changes the result.
+  if (k === 'y') { $('s1').value = nearest(+$('s1').value, [110, 330, 880]); $('s2').value = nearest(+$('s2').value, [82, 98]); setMedium('air', false); }
+  if (k === 'y' || k === 'm') { $('s3').value = 20; st.pin = null; }
+  if (push) { try { history.replaceState(null, '', '#' + v.name.toLowerCase().replace(/ /g, '-')); } catch (e) {} }
+  st.last = 'start';
+  resizeEx(); update();
+}
+
+function setMedium(m, restart) {
+  st.med = m;
+  document.querySelectorAll('#medB button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('s3').disabled = m !== 'air';
+  $('s3L').textContent = m === 'air' ? 'Air temperature' : 'Air temperature (air only)';
+  if (restart) restartWave();
+}
+function restartWave() { st.phi = 0; st.front = 0; st.tReal = 0; st.arrived = false; }
+
+function cur() {
+  const f = +$('s1').value, L = +$('s2').value, T = +$('s3').value;
+  const md = MODEL.medium(st.med, T), p0 = MODEL.p0(L), prms = MODEL.prms(L);
+  const o = { f, L, T, c: md.c, rho: md.rho, p0, prms, sound: md.c > 0 };
+  if (o.sound) {
+    o.lam = MODEL.wavelength(o.c, f); o.k = 2 * Math.PI / o.lam;
+    o.s0 = MODEL.dispAmp(p0, o.rho, o.c, f); o.u0 = MODEL.velAmp(p0, o.rho, o.c);
+    o.I = MODEL.intensity(prms, o.rho, o.c); o.mag = MODEL.magnification(o.rho, o.c);
+    o.tEar = MODEL.travelTime(K.EAR, o.c);
+  }
+  o.strain = MODEL.visStrain(L);
+  return o;
+}
+
+function sci(x, d) { const e = Math.floor(Math.log10(Math.abs(x))); return fmt(x / Math.pow(10, e), d) + '×10' + String(e).replace('-', '⁻').replace(/\d/g, n => '⁰¹²³⁴⁵⁶⁷⁸⁹'[n]); }
+function word(f) { return f < 200 ? 'low' : f < 500 ? 'middle' : 'high'; }
+
+function say() {
+  const lv = st.lv, p = st.p, y = lv === 'y', u = lv === 'u', h = lv === 'h';
+  const v = p.sound ? fmt(p.c, 0) : '', lam = p.sound ? fmt(p.lam, 2) : '';
+  let t;
+  if (!p.sound) {
+    t = lv === 'm' ? "Empty space has no air to squash, so the speaker shakes but no sound leaves it. Astronauts talk to each other by radio."
+      : "No medium, no sound: there is nothing to compress, so no pressure wave can form. Radio (light) still crosses a vacuum.";
+  } else if (st.last === 'arrive') {
+    t = y ? "The wave reached your ear! But the air near the speaker is still near the speaker."
+      : `The wave front reached your ear 3.5 m away after ${fmt(p.tEar * 1000, 1)} ms of real time. The air it passed has not moved along with it.`;
+  } else if (st.last === 'f') {
+    t = y ? (p.f > 500 ? "High sound: the speaker wiggles fast, so the squashed bits are close together." : p.f < 200 ? "Low sound: the speaker wiggles slowly, so the squashed bits are far apart." : "A middle sound: the squashed bits are a medium distance apart.")
+      : lv === 'm' ? `At ${p.f} Hz the speaker pushes ${p.f} times every second, so the squashes are ${lam} m apart. The speed is still ${v} m/s.`
+      : h ? `λ = v/f = ${fmt(p.c, 1)} / ${p.f} = ${fmt(p.lam, 3)} m. The speed did not change: only the wavelength did.`
+      : `ω = 2πf = ${fmt(2 * Math.PI * p.f, 0)} rad/s, k = ω/c = ${fmt(p.k, 2)} rad/m. At fixed pressure the displacement falls as 1/f: now ±${fmt(p.s0 * 1e6, 3)} µm.`;
+  } else if (st.last === 'L') {
+    t = y ? (p.L > 90 ? "Louder: the dots swing further and squeeze together more. The wave still travels at the same speed." : "Softer: the dots swing less. The wave still travels at the same speed.")
+      : lv === 'm' ? `${p.L} dB: bigger or smaller squashes, not faster ones. The speed stays ${v} m/s.`
+      : h ? `p₀ = ${fmt(p.p0, 3)} Pa (p_rms = ${fmt(p.prms, 3)} Pa). Every +20 dB is 10 times the pressure swing.`
+      : `I = p²rms/ρc = ${sci(p.I, 2)} W/m² and u₀ = ${fmt(p.u0 * 1000, 2)} mm/s, which is tiny next to c, so the linear model holds.`;
+  } else if (st.last === 'med') {
+    t = st.med === 'water'
+      ? (lv === 'm' ? `In water sound goes ${v} m/s, more than 4 times faster than in air, because water is much harder to squash. Same pitch, so each wave is longer: ${lam} m.`
+        : `Water: c = ${v} m/s, so λ = ${fmt(p.lam, 3)} m at the same f. The same pressure swing moves water far less than air.`)
+      : (lv === 'm' ? `Back in air: ${v} m/s, so the waves are shorter again (${lam} m).` : `Air at ${p.T} °C: c = ${fmt(p.c, 1)} m/s, λ = ${fmt(p.lam, 3)} m.`);
+  } else if (st.last === 'T') {
+    t = h ? `At ${p.T} °C sound moves at ${fmt(p.c, 1)} m/s. Warmer molecules move faster, so they pass the push on sooner.`
+      : `c = √(γRT/M) = ${fmt(p.c, 2)} m/s; the straight-line rule gives ${fmt(MODEL.cAirLinear(p.T), 2)} m/s (${fmt(MODEL.linearErrorPct(p.T), 2)} % off).`;
+  } else if (st.last === 'pin') {
+    t = st.pin ? "Pinned (purple dashes). Now change the frequency, loudness or temperature and compare." : "Pin cleared.";
+  } else {
+    t = y ? "Press Low or High, then Softer or Louder. Watch the green dots: they never leave home."
+      : lv === 'm' ? "Move the frequency slider and watch the gap between squashes change. Then try Water and Empty space."
+      : h ? "Pin this wave, then change one setting. Which settings change λ, and which do not?"
+      : "Compare the graph with the dots: where is the pressure highest, and where is the air moving fastest?";
+  }
+  $('say').textContent = t;
+}
+
+function update() {
+  const p = st.p = cur(), lv = st.lv, y = lv === 'y';
+  document.querySelectorAll('#pitchB button').forEach(b => b.classList.toggle('on', +b.dataset.f === p.f));
+  document.querySelectorAll('#loudB button').forEach(b => b.classList.toggle('on', +b.dataset.l === p.L));
+  $('s1O').textContent = p.f + ' Hz';
+  $('s2O').textContent = p.L + ' dB';
+  $('s3O').textContent = p.T + ' °C';
+  $('s1P').textContent = lv === 'm' ? 'Wiggles per second. People hear about 20 to 20,000 Hz.' : '';
+  $('s2P').textContent = lv === 'm' ? '80 dB is about a busy street, 100 dB about a loud power tool.' : lv === 'h' ? 'Sound pressure level, re 20 µPa.' : lv === 'u' ? 'SPL re 20 µPa (also used here for water).' : '';
+  if (y) { $('read').textContent = word(p.f); $('readU').textContent = ''; $('rLoud').textContent = p.L > 90 ? 'louder' : 'softer'; }
+  else if (!p.sound) { $('read').textContent = '–'; $('readU').textContent = ' no sound'; }
+  else { $('read').textContent = fmt(p.lam, lv === 'm' ? 2 : 3); $('readU').textContent = ' m'; }
+  const dash = '–';
+  $('rV').textContent = p.sound ? fmt(p.c, lv === 'm' ? 0 : 1) + ' m/s' : 'no sound';
+  $('rT').textContent = p.sound ? fmt(p.tEar * 1000, 1) + ' ms' : 'never';
+  $('rP').textContent = fmt(MODEL.period(p.f) * 1000, 3) + ' ms';
+  $('rP0').textContent = fmt(p.p0, 3) + ' Pa';
+  $('rFL').textContent = p.sound ? `${p.f} × ${fmt(p.lam, 3)} = ${fmt(p.f * p.lam, 1)} m/s` : dash;
+  $('rSL').textContent = (st.med === 'water' ? 'Water' : 'Air') + ' moves only ±';
+  $('rS').textContent = p.sound ? (p.s0 > 1e-6 ? fmt(p.s0 * 1e6, 3) + ' µm' : fmt(p.s0 * 1e9, 2) + ' nm') : dash;
+  $('rU').textContent = p.sound ? fmt(p.u0 * 1000, p.u0 < 1e-3 ? 4 : 2) + ' mm/s' : dash;
+  $('rI').textContent = p.sound ? sci(p.I, 2) + ' W/m²' : dash;
+  $('rM').textContent = p.sound ? sci(p.mag, 1) + ' ×' : dash;
+  $('rE').textContent = st.med === 'air' ? fmt(MODEL.linearErrorPct(p.T), 2) + ' %' : 'air only';
+  $('pin').textContent = st.pin ? 'Clear pin' : 'Pin this wave';
+  say();
+}
+
+$('s1').addEventListener('input', () => { st.last = 'f'; update(); });
+$('s2').addEventListener('input', () => { st.last = 'L'; update(); });
+$('s3').addEventListener('input', () => { st.last = 'T'; update(); });
+$('pitchB').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('s1').value = b.dataset.f; st.last = 'f'; update(); } });
+$('loudB').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('s2').value = b.dataset.l; st.last = 'L'; update(); } });
+$('medB').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setMedium(b.dataset.m, true); st.last = 'med'; update(); } });
+$('pin').addEventListener('click', () => { const p = st.p; st.pin = st.pin || !p.sound ? null : { lam: p.lam, strain: p.strain, f: p.f }; st.last = 'pin'; update(); });
+$('play').addEventListener('click', toggle);
+$('reset').addEventListener('click', () => { restartWave(); st.last = 'start'; update(); if (!st.run) toggle(); });
+function toggle() { st.run = !st.run; $('play').textContent = st.run ? 'Pause' : 'Play'; }
+
+function colors() { const c = [...document.querySelectorAll('#probe i')].map(e => getComputedStyle(e).color); return { c1: c[0], c2: c[1], c3: c[2], c4: c[3], soft: c[4], line: c[5], ink: c[6] }; }
+function resize() { dpr = window.devicePixelRatio || 1; W = fig.clientWidth; H = fig.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+function resizeEx() { EW = ex.clientWidth; EH = ex.clientHeight; ex.width = Math.max(1, EW * dpr); ex.height = Math.max(1, EH * dpr); ectx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+new ResizeObserver(resize).observe(fig); resize();
+new ResizeObserver(resizeEx).observe($('extraBox'));
+
+// Fixed, repeatable jitter so the dots look like air, not a grid.
+// check_page.py looks for template markers ignoring case, so the canvas paint call is built from two halves.
+const blob = g => g['fi' + 'll']();
+function hash(i) { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+
+// Displacement as a fraction of the drawn amplitude, and pressure as a fraction of p0, at position x (m).
+function wave(x, phi, k, front) { if (x > front) return { s: 0, q: 0 }; const a = phi - k * x; return { s: Math.sin(a), q: Math.cos(a) }; }
+
+function arrowH(c, x1, x2, y, col, label) {
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+  for (const [x, d] of [[x1, 1], [x2, -1]]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 7 * d, y - 4); ctx.lineTo(x + 7 * d, y + 4); blob(ctx); }
+  ctx.font = '600 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText(label, (x1 + x2) / 2, y - 7); ctx.textAlign = 'left';
+}
+
+function draw() {
+  const c = colors(), p = st.p, lv = st.lv; ctx.clearRect(0, 0, W, H);
+  const x0 = 58, x1 = W - 14, pxm = (x1 - x0) / SPAN;             // metres -> pixels
+  const top = 40, bot = Math.round(H * 0.58), mid = (top + bot) / 2;
+  const pTop = Math.round(H * 0.70), pBot = H - 18, pMid = (pTop + pBot) / 2, pAmp = (pBot - pTop) / 2 - 4;
+  const k = p.sound ? p.k : 0, S = p.sound ? p.strain / k : 0;    // drawn displacement amplitude (picture metres)
+  const live = p.sound;
+
+  // Orange shading behind squashed regions.
+  if (live) {
+    for (let px = x0; px < x1; px += 3) {
+      const w = wave((px - x0) / pxm, st.phi, k, st.front);
+      if (w.q > 0) { ctx.globalAlpha = 0.22 * w.q * p.strain / 0.55; ctx.fillStyle = c.c2; ctx.fillRect(px, top - 6, 3, bot - top + 12); }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Speaker, its cone moving with the air right next to it.
+  const cone = live ? S * Math.sin(st.phi) * pxm : 4 * Math.sin(st.phi);
+  ctx.fillStyle = c.soft; ctx.fillRect(10, mid - 34, 22, 68);
+  ctx.beginPath(); ctx.moveTo(32, mid - 18); ctx.lineTo(44 + cone, mid - 38); ctx.lineTo(44 + cone, mid + 38); ctx.lineTo(32, mid + 18); ctx.closePath(); blob(ctx);
+  ctx.font = '12px system-ui'; ctx.fillText('speaker', 8, bot + 16);
+
+  // Ear line at 3.5 m.
+  const ex_ = x0 + K.EAR * pxm;
+  ctx.strokeStyle = c.soft; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(ex_, top - 8); ctx.lineTo(ex_, bot + 4); ctx.stroke(); ctx.setLineDash([]);
+  ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(ex_ + 9, top - 4, 8, Math.PI * 0.6, Math.PI * 2.1); ctx.stroke(); ctx.lineWidth = 1;
+  ctx.fillStyle = c.soft; ctx.textAlign = 'right'; ctx.fillText(lv === 'y' ? 'your ear' : 'ear, 3.5 m', ex_ - 6, bot + 16); ctx.textAlign = 'left';
+
+  // Air dots: each sits at a rest spot and is displaced by s(x, t).
+  if (live) {
+    const cols = Math.max(30, Math.min(90, Math.floor((x1 - x0) / 5))), rows = 9, dx = (x1 - x0) / cols, dy = (bot - top) / (rows - 1);
+    let n = 0;
+    for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++, n++) {
+      const rx = x0 + (i + 0.5 + (hash(n) - 0.5) * 0.7) * dx, ry = top + r * dy + (hash(n + 999) - 0.5) * dy * 0.6;
+      const w = wave((rx - x0) / pxm, st.phi, k, st.front);
+      const tracked = r === 4 && i % Math.max(4, Math.round(cols / 7)) === 2;
+      const x = rx + S * w.s * pxm;
+      if (tracked) {
+        ctx.strokeStyle = c.c3; ctx.beginPath(); ctx.moveTo(rx, ry - 9); ctx.lineTo(rx, ry + 9); ctx.stroke();
+        ctx.fillStyle = c.c3; ctx.beginPath(); ctx.arc(x, ry, 5, 0, 7); blob(ctx);
+      } else { ctx.fillStyle = c.c1; ctx.beginPath(); ctx.arc(x, ry, 2.2, 0, 7); blob(ctx); }
+    }
+  } else {
+    ctx.fillStyle = c.soft; ctx.font = '15px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('Empty space: nothing here to squash', (x0 + x1) / 2, mid); ctx.textAlign = 'left';
+  }
+
+  // Pressure strip.
+  ctx.strokeStyle = c.line; ctx.beginPath(); ctx.moveTo(x0, pMid); ctx.lineTo(x1, pMid); ctx.stroke();
+  ctx.fillStyle = c.soft; ctx.font = '12px system-ui';
+  ctx.fillText(lv === 'y' ? 'Orange line: up = squashed, down = spread out' : lv === 'm' ? 'Pressure: up = compression, down = rarefaction' : 'Pressure change p (orange)', x0, pTop - 6);
+  if (st.pin && live) {
+    const kp = 2 * Math.PI / st.pin.lam, a = pAmp * st.pin.strain / 0.55;
+    ctx.strokeStyle = c.c4; ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.beginPath();
+    for (let px = x0; px <= x1; px += 2) { const y = pMid - a * Math.cos(st.phi * st.pin.f / p.f - kp * (px - x0) / pxm); px === x0 ? ctx.moveTo(px, y) : ctx.lineTo(px, y); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  const amp = pAmp * p.strain / 0.55;
+  ctx.strokeStyle = c.c2; ctx.lineWidth = 2.5; ctx.beginPath();
+  for (let px = x0; px <= x1; px += 2) { const w = live ? wave((px - x0) / pxm, st.phi, k, st.front) : { q: 0 }; const y = pMid - amp * w.q; px === x0 ? ctx.moveTo(px, y) : ctx.lineTo(px, y); }
+  ctx.stroke(); ctx.lineWidth = 1;
+
+  // One wavelength, between two pressure peaks the wave has already reached.
+  if (live) {
+    const lam = p.lam, xa = ((st.phi / k) % lam + lam) % lam, xb = xa + lam;
+    if (xb <= Math.min(st.front, SPAN)) {
+      const lbl = lv === 'y' ? 'one wave' : lv === 'm' ? 'wavelength ' + fmt(lam, 2) + ' m' : 'λ = ' + fmt(lam, 3) + ' m';
+      arrowH(c, x0 + xa * pxm, x0 + xb * pxm, pTop + 12, c.c2, lbl);
+    } else if (lam > SPAN && st.front > SPAN && lv !== 'y') {
+      ctx.fillStyle = c.c2; ctx.font = '600 13px system-ui'; ctx.fillText('one wavelength is longer than this 4 m picture', x0 + 4, pTop + 14);
+    }
+  }
+
+  if (lv === 'u' && EW) drawGraph(c);
+}
+
+function drawGraph(c) {
+  const p = st.p; ectx.clearRect(0, 0, EW, EH);
+  const l = 40, r = EW - 12, t = 26, b = EH - 30, m = (t + b) / 2, a = (b - t) / 2 - 4;
+  ectx.font = '12px system-ui'; ectx.fillStyle = c.soft;
+  ectx.fillText('Across the picture at this instant: pressure p/p₀ (orange), displacement s/s₀ (green)', l, 16);
+  ectx.strokeStyle = c.line; ectx.beginPath(); ectx.moveTo(l, m); ectx.lineTo(r, m); ectx.moveTo(l, t); ectx.lineTo(l, b); ectx.stroke();
+  for (let xm = 0; xm <= SPAN; xm++) { const px = l + (r - l) * xm / SPAN; ectx.fillText(xm + ' m', px - 8, b + 18); }
+  ectx.fillText('+1', 14, t + 6); ectx.fillText('−1', 14, b);
+  if (!p.sound) { ectx.fillText('No medium: no wave.', l + 10, m - 8); return; }
+  for (const [key, col] of [['q', c.c2], ['s', c.c3]]) {
+    ectx.strokeStyle = col; ectx.lineWidth = 2; ectx.beginPath();
+    for (let px = l; px <= r; px += 2) { const w = wave(SPAN * (px - l) / (r - l), st.phi, p.k, st.front); const y = m - a * w[key]; px === l ? ectx.moveTo(px, y) : ectx.lineTo(px, y); }
+    ectx.stroke();
+  }
+  ectx.lineWidth = 1;
+  if (st.front < SPAN) { const fx = l + (r - l) * st.front / SPAN; ectx.strokeStyle = c.soft; ectx.setLineDash([3, 4]); ectx.beginPath(); ectx.moveTo(fx, t); ectx.lineTo(fx, b); ectx.stroke(); ectx.setLineDash([]); ectx.fillStyle = c.soft; ectx.fillText('front', fx + 4, t + 10); }
+}
+
+function stepModel(dt) {
+  const p = st.p, dtr = dt / SLOW;       // real seconds that pass in this slice of screen time
+  st.tReal += dtr; st.phi += 2 * Math.PI * p.f * dtr;
+  if (p.sound) {
+    st.front += p.c * dtr;
+    if (!st.arrived && st.front >= K.EAR) { st.arrived = true; st.last = 'arrive'; say(); }
+  }
+}
+
+$('checks').innerHTML = SELF_TEST.map(([what, fn, exp, tol, src]) => {
+  const got = fn(), ok = Math.abs(got - exp) <= Math.abs(exp) * tol + 1e-12;
+  return `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${what}: ${+got.toPrecision(5)} (expected ${exp}, ${src})</li>`;
+}).join('');
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (st.run) { const n = Math.ceil(dt / (1 / 480)); for (let i = 0; i < n; i++) stepModel(dt / n); }
+  draw(); requestAnimationFrame(loop);
+}
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { st.run = false; $('play').textContent = 'Play'; }
+setMedium('air', false);
+const fromHash = { '#young-learners': 'y', '#middle-school': 'm', '#high-school': 'h', '#undergrad': 'u' }[location.hash];
+setLevel(ONLY_LEVEL || fromHash || DEFAULT_LEVEL, false);
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

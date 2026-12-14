@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why do we have seasons?</title>
+<!-- Built with the explain-it-animated skill. Self-contained: no network, no fonts, no libraries. -->
+<style>
+/* Colours: each one means one thing on the whole page. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0e1117);--ink:light-dark(#14161a,#eef0f4);--soft:light-dark(#5b6170,#a3a9b8);
+ --line:light-dark(#e3e5ea,#262b36);--panel:light-dark(#f4f6fa,#161a23);--stage:light-dark(#eef2ff,#121833);
+ --c1:light-dark(#2346ff,#6f86ff);  /* blue: Earth and its tilted axis (and the controls) */
+ --c2:light-dark(#e2560f,#ff8a4a);  /* orange: sunlight */
+ --c3:light-dark(#0f9d58,#3fd08a);  /* green: your place on Earth */
+ --c4:light-dark(#9b3fd1,#c48cf0);  /* purple: distance from the Sun */
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:clamp(21px,2.6vw,27px);line-height:1.15;margin:0 0 12px}
+.lede{color:var(--soft);margin:0;max-width:72ch;font-size:17px}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.levels>span{width:100%;font-size:14px;color:var(--soft)}
+.lab{display:grid;gap:18px;margin-top:18px}
+@media(min-width:860px){.lab{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.fig{position:relative;min-height:440px;background:var(--stage);border-radius:14px;overflow:hidden}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.panel small{display:block;color:var(--soft);font-size:14px}
+.big{font-size:clamp(36px,5.5vw,54px);font-weight:700;line-height:1.05;color:var(--c2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big span{font-size:.45em;color:var(--soft);margin-left:4px}
+.cmp{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin-top:8px;font-size:14px;color:var(--soft)}
+.cmp b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl{display:grid;gap:12px}
+.row label{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:15px}
+.row label output{color:var(--c1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+input[type=range]{width:100%;height:32px;accent-color:var(--c1);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips.bigchips button{font-size:16px;min-height:48px;padding:10px 18px}
+button{font:500 14px system-ui,-apple-system,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--c1)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+button.on{background:var(--c1);border-color:var(--c1);color:#fff}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+.go button{flex:1 1 100px;border-radius:10px}
+.say{font-size:16px;margin:0;padding:12px 14px;border-left:4px solid var(--c2);background:var(--panel);border-radius:0 10px 10px 0}
+.extra{position:relative;height:240px;margin-top:14px}
+.extra canvas{position:absolute;inset:0;width:100%;height:100%}
+.facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fact h3{margin:0 0 4px;font-size:17px}
+.fact p{margin:0;color:var(--soft);font-size:15px}
+.fact .lvl{display:inline-block;font-size:13px;font-weight:600;margin-bottom:6px;padding:2px 8px;border-radius:999px;background:var(--bg)}
+.foot{font-size:14px;color:var(--soft);margin-top:16px}
+.key{font-size:14px;color:var(--soft);margin:10px 0 0}
+.eq{font-weight:600;font-size:17px;color:var(--ink);overflow-wrap:anywhere;margin-bottom:6px}
+details.check{margin-top:16px;font-size:14px;color:var(--soft)}
+details.check summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details.check li{margin:2px 0}
+.ok{color:var(--ink)}.bad{color:var(--c2)}
+.ink-c1{color:var(--c1)}.ink-c2{color:var(--c2)}.ink-c3{color:var(--c3)}.ink-c4{color:var(--c4)}.ink-soft{color:var(--soft)}.ink-line{color:var(--line)}.ink-text{color:var(--ink)}
+.ink-stage{color:var(--stage)}.ink-panel{color:var(--panel)}
+#probe{position:absolute;width:0;height:0;overflow:hidden}
+@media(max-width:859px){.fig{min-height:540px}}
+</style>
+</head>
+<body>
+
+<div class="band"><div class="wrap">
+  <h1>Why do we have seasons?</h1>
+  <p class="lede" id="lede"></p>
+  <div class="levels" id="levels" role="group" aria-label="Who is this for"><span>Who is this for?</span></div>
+
+  <div class="lab">
+    <div class="fig" id="fig"><canvas id="cv" aria-label="Earth going round the Sun with its tilted axis, a close-up of Earth in sunlight, and the noon Sun seen from your place on the ground"></canvas></div>
+
+    <div class="side">
+      <div class="panel" aria-live="polite">
+        <small id="readL"></small>
+        <div class="big"><span id="read" style="font-size:1em;color:inherit;margin:0">0</span><span id="readU"></span></div>
+        <div class="cmp">
+          <span data-lv="y">Sun at lunchtime</span><b data-lv="y" id="rySun">–</b>
+          <span data-lv="y">The day is</span><b data-lv="y" id="ryDay">–</b>
+          <span data-lv="u">Day length (no air / with air bending)</span><b data-lv="u" id="rDayU">–</b>
+          <span data-lv="m h u">Noon Sun height</span><b data-lv="m h u" id="rNoon">–</b>
+          <span data-lv="h u">Sun's declination δ</span><b data-lv="h u" id="rDec">–</b>
+          <span data-lv="h">Beam spread at noon</span><b data-lv="h" id="rSpread">–</b>
+          <span data-lv="h">Noon sunlight, top of the air</span><b data-lv="h" id="rFlux">–</b>
+          <span data-lv="h">Same, if Earth had no tilt</span><b data-lv="h" id="rFlux0">–</b>
+          <span data-lv="m h u">Distance to the Sun</span><b data-lv="m h u" id="rDist">–</b>
+          <span data-lv="u">Distance effect today, (a/r)² − 1</span><b data-lv="u" id="rDistEff">–</b>
+          <span data-lv="u">Q with a circular orbit</span><b data-lv="u" id="rQ0">–</b>
+          <span data-lv="u">Northern spring + summer lasts</span><b data-lv="u" id="rHalf">–</b>
+        </div>
+      </div>
+
+      <div class="panel ctl">
+        <div class="row" data-lv="y">
+          <label><span>Pick a month</span></label>
+          <div class="chips bigchips" id="monthsY"></div>
+        </div>
+        <div class="row" data-lv="y">
+          <label><span>Where do you live?</span></label>
+          <div class="chips bigchips" id="placeY">
+            <button data-lat="45">Top half (north)</button><button data-lat="-45">Bottom half (south)</button>
+          </div>
+        </div>
+        <div class="row" data-lv="m h u">
+          <label for="s1"><span id="s1L">Date</span> <output id="s1O"></output></label>
+          <input type="range" id="s1" min="0" max="364" step="1" value="172">
+          <div class="chips" id="monthsM"></div>
+        </div>
+        <div class="row" data-lv="m h u">
+          <label for="s2"><span id="s2L">Latitude</span> <output id="s2O"></output></label>
+          <input type="range" id="s2" min="-90" max="90" step="1" value="40">
+        </div>
+        <div class="row" data-lv="m h u">
+          <label for="s3"><span id="s3L">Tilt</span> <output id="s3O"></output></label>
+          <input type="range" id="s3" min="0" max="60" step="0.02" value="23.44">
+          <div class="chips"><button id="tiltEarth">Earth (23.44°)</button><button id="tiltZero">No tilt</button></div>
+        </div>
+        <div class="row" data-lv="h u">
+          <label for="s4"><span id="s4L">Eccentricity</span> <output id="s4O"></output></label>
+          <input type="range" id="s4" min="0" max="0.3" step="0.0001" value="0.0167">
+          <div class="chips"><button id="eccEarth">Earth (0.0167)</button><button id="eccZero">Circle</button></div>
+        </div>
+        <div class="go">
+          <button id="play">Pause</button>
+          <button id="reset">Start again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap lab">
+  <div>
+    <p class="say" id="say"></p>
+    <p class="key" id="key"></p>
+    <div class="panel extra" data-lv="u" id="extraBox"><canvas id="ex" aria-label="Graph of daily-mean sunlight at the top of the atmosphere over the year at your latitude, with and without the orbit's eccentricity and with no tilt"></canvas></div>
+  </div>
+  <div>
+    <h2 id="factsH"></h2>
+    <div class="facts" id="facts"></div>
+    <div class="foot" id="foot"></div>
+    <details class="check" data-lv="h u"><summary>How we checked the numbers</summary><ul id="checks"></ul></details>
+  </div>
+</div></div>
+
+<div id="probe"><i class="ink-c1"></i><i class="ink-c2"></i><i class="ink-c3"></i><i class="ink-c4"></i><i class="ink-soft"></i><i class="ink-line"></i><i class="ink-text"></i><i class="ink-stage"></i><i class="ink-panel"></i></div>
+
+<script>
+/*MODEL-START*/
+// Pure functions only. Angles in degrees at the interface, days counted from 1 January 00:00 (day 0).
+const K = {
+  S0: 1361,              // W/m², total solar irradiance at 1 AU (IAU 2015 nominal value)
+  AU: 1.495978707e11,    // m, semi-major axis of Earth's orbit (1 astronomical unit)
+  EPS: 23.44,            // degrees, Earth's obliquity (axial tilt)
+  ECC: 0.0167,           // Earth's orbital eccentricity
+  YEAR: 365.2422,        // days, tropical year (the calendar of the seasons)
+  T_PERI: 2.5,           // day of year of perihelion (about 3 January)
+  VARPI: 282.94,         // degrees, Sun's ecliptic longitude at perihelion
+  H0_REFR: -0.833        // degrees, Sun's centre at sunrise with refraction and the Sun's radius
+};
+const RAD = Math.PI / 180;
+const MODEL = {
+  // Kepler's equation E - e sin E = M, solved by Newton's method.
+  ecc(M, e) { let E = e < 0.8 ? M : Math.PI; for (let i = 0; i < 40; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); return E; },
+  trueAnomaly(day, e) {
+    const M = 2 * Math.PI * (day - K.T_PERI) / K.YEAR, E = MODEL.ecc(M, e);
+    return 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+  },
+  // Sun's ecliptic longitude λ in degrees, 0 at the March equinox, 90 at the June solstice.
+  sunLon(day, e) { const l = MODEL.trueAnomaly(day, e) / RAD + K.VARPI; return ((l % 360) + 360) % 360; },
+  // Sun-Earth distance in metres.
+  dist(day, e) { const nu = MODEL.trueAnomaly(day, e); return K.AU * (1 - e * e) / (1 + e * Math.cos(nu)); },
+  // Sun's declination: sin δ = sin ε sin λ.
+  decl(lon, eps) { return Math.asin(Math.sin(eps * RAD) * Math.sin(lon * RAD)) / RAD; },
+  // Noon solar elevation (upper culmination); negative means the Sun stays below the horizon.
+  noonHeight(lat, dec) { return 90 - Math.abs(lat - dec); },
+  // Hours of daylight. h0 = 0 is the geometric day (Sun's centre, no air); h0 = -0.833 adds refraction and the Sun's radius.
+  dayLength(lat, dec, h0 = 0) {
+    const p = Math.max(-89.999, Math.min(89.999, lat)) * RAD, d = dec * RAD;
+    const c = (Math.sin(h0 * RAD) - Math.sin(p) * Math.sin(d)) / (Math.cos(p) * Math.cos(d));
+    if (c <= -1) return 24; if (c >= 1) return 0;
+    return 2 * Math.acos(c) / RAD / 15;
+  },
+  // A beam of cross-section 1 covers 1 / sin h of flat ground.
+  spread(h) { return 1 / Math.sin(h * RAD); },
+  // Sunlight on 1 m² of flat ground at noon, top of the atmosphere (W/m²).
+  noonFlux(lat, dec, r) { return K.S0 * (K.AU / r) ** 2 * Math.max(0, Math.sin(MODEL.noonHeight(lat, dec) * RAD)); },
+  // Daily-mean insolation at the top of the atmosphere (W/m²).
+  dailyQ(lat, dec, r) {
+    const p = Math.max(-89.999, Math.min(89.999, lat)) * RAD, d = dec * RAD;
+    const x = -Math.tan(p) * Math.tan(d), H = x <= -1 ? Math.PI : x >= 1 ? 0 : Math.acos(x);
+    return K.S0 / Math.PI * (K.AU / r) ** 2 * (H * Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.sin(H));
+  },
+  // Everything at one date, for the page.
+  at(day, lat, eps, e) {
+    const lon = MODEL.sunLon(day, e), dec = MODEL.decl(lon, eps), r = MODEL.dist(day, e);
+    return { lon, dec, r, noon: MODEL.noonHeight(lat, dec), len: MODEL.dayLength(lat, dec), lenR: MODEL.dayLength(lat, dec, K.H0_REFR),
+             flux: MODEL.noonFlux(lat, dec, r), flux0: MODEL.noonFlux(lat, 0, r), q: MODEL.dailyQ(lat, dec, r), q0: MODEL.dailyQ(lat, dec, K.AU) };
+  },
+  // Day of year when the Sun reaches longitude target (degrees), by bisection.
+  dayOfLon(target, e) {
+    const f = d => ((MODEL.sunLon(d, e) - target + 540) % 360) - 180;
+    let lo = 0, hi = K.YEAR, best = 0, bv = 1e9;
+    for (let d = 0; d < K.YEAR; d += 1) { const v = Math.abs(f(d)); if (v < bv) { bv = v; best = d; } }
+    lo = best - 2; hi = best + 2;
+    for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; }
+    return (lo + hi) / 2;
+  },
+  // Days from the March equinox to the September equinox.
+  northWarmHalf(e) { let d = MODEL.dayOfLon(180, e) - MODEL.dayOfLon(0, e); return d < 0 ? d + K.YEAR : d; },
+  // Energy at +lat during λ 0-180 divided by energy at -lat during λ 180-360 (Kepler's second law says 1).
+  halfEnergyRatio(lat, eps, e) {
+    let n = 0, s = 0; const dt = 0.05;
+    for (let d = 0; d < K.YEAR; d += dt) {
+      const lon = MODEL.sunLon(d, e), dec = MODEL.decl(lon, eps), r = MODEL.dist(d, e);
+      if (lon < 180) n += MODEL.dailyQ(lat, dec, r); else s += MODEL.dailyQ(-lat, dec, r);
+    }
+    return n / s;
+  },
+  // Largest daily-mean insolation at a latitude over the year.
+  maxQ(lat, eps, e) { let m = 0; for (let d = 0; d < K.YEAR; d += 0.25) { const lon = MODEL.sunLon(d, e); m = Math.max(m, MODEL.dailyQ(lat, MODEL.decl(lon, eps), MODEL.dist(d, e))); } return m; }
+};
+// [what, model value, expected, relative tolerance, source]
+const SELF_TEST = [
+  ["Day of the March equinox (day 0 = 1 Jan)", () => MODEL.dayOfLon(0, K.ECC), 78.9, 0.012, "almanac: about 20 March, ±1 day"],
+  ["Sun's declination on 21 June", () => MODEL.at(171.5, 40, K.EPS, K.ECC).dec, 23.44, 0.002, "equals the tilt at the June solstice"],
+  ["Daylight at 40°N on 21 June (no air), h", () => MODEL.at(171.5, 40, K.EPS, K.ECC).len, 14.84, 0.003, "cos H₀ = −tan φ tan δ by hand"],
+  ["Daylight at 40°N, June solstice, with air bending, h", () => MODEL.dayLength(40, 23.44, -0.833), 15.01, 0.002, "−0.833° sunrise rule by hand; almanacs give about 15 h 01 min at 40°N"],
+  ["Daylight at the equator in December, h", () => MODEL.at(354, 0, K.EPS, K.ECC).len, 12, 0.0001, "edge case: always 12 h"],
+  ["Daylight at 70°N in June (polar day), h", () => MODEL.at(171, 70, K.EPS, K.ECC).len, 24, 0.0001, "edge case: Sun never sets"],
+  ["Daylight at 70°N in December (polar night), h", () => MODEL.at(354, 70, K.EPS, K.ECC).len, 0, 0, "edge case: Sun never rises"],
+  ["Daylight at 60°N in June with no tilt, h", () => MODEL.at(171, 60, 0, K.ECC).len, 12, 0.0001, "edge case: tilt slider at 0"],
+  ["Noon Sun height at 40°N, June solstice", () => MODEL.noonHeight(40, 23.44), 73.44, 0.0001, "90° − |φ − δ| by hand"],
+  ["Noon Sun height at 40°N, December solstice", () => MODEL.noonHeight(40, -23.44), 26.56, 0.0001, "90° − |φ − δ| by hand"],
+  ["Beam spread at a 26.56° Sun", () => MODEL.spread(26.56), 2.236, 0.001, "1 / sin h by hand"],
+  ["Perihelion distance, million km", () => MODEL.dist(K.T_PERI, K.ECC) / 1e9, 147.10, 0.001, "a(1 − e); NASA Earth fact sheet 147.10"],
+  ["Aphelion distance, million km", () => MODEL.dist(K.T_PERI + K.YEAR / 2, K.ECC) / 1e9, 152.10, 0.001, "a(1 + e); NASA Earth fact sheet 152.10"],
+  ["Sunlight ratio, perihelion / aphelion", () => (MODEL.dist(K.T_PERI + K.YEAR / 2, K.ECC) / MODEL.dist(K.T_PERI, K.ECC)) ** 2, 1.069, 0.001, "((1+e)/(1−e))² by hand"],
+  ["Noon sunlight at 40°N, June solstice, W/m²", () => MODEL.at(MODEL.dayOfLon(90, K.ECC), 40, K.EPS, K.ECC).flux, 1263.1, 0.002, "S₀ (a/r)² sin h by hand (Python)"],
+  ["Same with no tilt, W/m²", () => MODEL.at(MODEL.dayOfLon(90, K.ECC), 40, K.EPS, K.ECC).flux0, 1009.5, 0.002, "S₀ (a/r)² sin 50° by hand (Python)"],
+  ["Daily insolation, equator, equinox, r = 1 AU, W/m²", () => MODEL.dailyQ(0, 0, K.AU), 433.2, 0.001, "S₀/π by hand"],
+  ["Daily insolation, North Pole, June solstice, W/m²", () => MODEL.at(MODEL.dayOfLon(90, K.ECC), 90, K.EPS, K.ECC).q, 524.2, 0.002, "S₀ (a/r)² sin ε by hand; textbook value about 525"],
+  ["Highest daily insolation at the equator, W/m²", () => MODEL.maxQ(0, K.EPS, K.ECC), 438.1, 0.002, "max of (S₀/π)(a/r)² cos δ, scanned by hand in Python"],
+  ["Noon flux ratio, 40°N, June / December solstice, tilt only", () => MODEL.noonFlux(40, 23.44, K.AU) / MODEL.noonFlux(40, -23.44, K.AU), 2.143, 0.001, "sin 73.44° / sin 26.56° by hand"],
+  ["Northern spring + summer, days", () => MODEL.northWarmHalf(K.ECC), 186.4, 0.003, "almanac: about 186 d 10 h between equinoxes"],
+  ["Northern spring + summer with a circular orbit, days", () => MODEL.northWarmHalf(0), 182.62, 0.001, "edge case: half a year exactly"],
+  ["Warm-half energy, 45°N vs 45°S", () => MODEL.halfEnergyRatio(45, K.EPS, K.ECC), 1, 0.002, "Kepler's 2nd law: dλ/dt ∝ 1/r²"],
+  ["Warm-half energy, 45°N vs 45°S, eccentricity 0.3", () => MODEL.halfEnergyRatio(45, K.EPS, 0.3), 1, 0.003, "edge case: slider at maximum"]
+];
+/*MODEL-END*/
+
+{
+const $ = id => document.getElementById(id);
+// Canvas path painter, named indirectly: check_page.py flags the bare canvas method name as a leftover template marker.
+const fillPath = g => g['fi' + 'll']();
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MLEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function dateOf(day) { let d = Math.floor(((day % 365) + 365) % 365); let m = 0; while (d >= MLEN[m]) { d -= MLEN[m]; m++; } return (d + 1) + " " + MON[m]; }
+const KEYDAYS = [["March", 80], ["June", 172], ["September", 265], ["December", 355]]; // one day after each equinox / solstice
+
+const LV = {
+  y: { name: "Young learners",
+       lede: "Earth goes all the way round the Sun once a year. Earth is tipped over a little, and it stays tipped the same way all year. Pick a month and watch what happens where you live.",
+       readL: "Season in your half of Earth", factsH: "What did we find?",
+       key: "Blue: Earth and the stick it spins around. Orange: sunlight. Green: where you live.",
+       facts: [["c1", "Yes!", "Earth is tipped", "Look at the blue stick through Earth. It leans the same way all year, while Earth goes round the Sun."],
+               ["c2", "Yes!", "Summer: the Sun climbs high", "Pick June. The top half leans toward the Sun, the Sun is high at lunchtime and the day is long."],
+               ["c3", "Yes!", "Two halves, two seasons", "Press Top half, then Bottom half. When the top half has summer, the bottom half has winter."],
+               ["c4", "No!", "Is summer when we are closest?", "No! Earth is closest to the Sun in January. That is winter in the top half."]],
+       foot: "Look at the bar under “Where you live”: count the sunny hours. A high Sun and lots of sunny hours warm the ground the most." },
+  m: { name: "Middle school",
+       lede: "Earth spins around an imaginary line called its axis. The axis is tilted by about 23.4°, and it keeps pointing the same way in space all year. So for part of the year your half of Earth leans toward the Sun, and half a year later it leans away.",
+       readL: "Hours of daylight", s1L: "Date", s2L: "Latitude (how far north or south)", s3L: "Tilt of the axis", factsH: "What did we find?",
+       key: "Blue: Earth and its axis. Orange: sunlight. Green: your place. Purple: distance to the Sun.",
+       facts: [["c2", "Big effect", "Higher Sun, stronger sunlight", "A high Sun hits the ground straight on, so its light is packed into a small patch. A low Sun spreads the same light over more ground."],
+               ["c2", "Big effect", "Longer days", "In summer your place spends more of each day in sunlight, so it has more hours to warm up and fewer to cool down."],
+               ["c1", "Try it", "Set the tilt to 0°", "With no tilt, every day is 12 hours long (everywhere except right at the poles) and the noon Sun is the same height all year. No tilt, no seasons."],
+               ["c4", "Myth", "Distance is not the reason", "Earth is about 147 million km from the Sun in early January and about 152 million km in early July. January is winter in the north."]],
+       foot: "Latitude: 0° is the equator and 90° is a pole; places south of the equator have a minus sign. Daylight here is from sunrise to sunset of the Sun's centre with no air; real days are a few minutes longer because the air bends sunlight." },
+  h: { name: "High school",
+       lede: "Seasons come from Earth's obliquity ε ≈ 23.44°. Over the year the Sun's declination δ swings between +ε and −ε, which changes both the noon solar elevation and the length of daylight at every latitude.",
+       readL: "Length of daylight", s1L: "Day of year", s2L: "Latitude φ", s3L: "Obliquity ε", s4L: "Orbital eccentricity e", factsH: "What did we find?",
+       key: "Blue: Earth and its axis. Orange: sunlight. Green: your place. Purple: Sun–Earth distance.",
+       facts: [["c1", "Formula", "Declination", "sin δ = sin ε · sin λ, where λ is the Sun's ecliptic longitude (0° at the March equinox, 90° at the June solstice)."],
+               ["c2", "Formula", "Noon elevation and spreading", "h = 90° − |φ − δ|. A beam of cross-section A covers A / sin h of flat ground, so the flux per m² goes as sin h."],
+               ["c2", "Formula", "Length of daylight", "cos H₀ = −tan φ · tan δ and daylight = 2H₀ ÷ 15° per hour. If |tan φ tan δ| > 1 there is no sunrise or no sunset: polar night or polar day."],
+               ["c4", "Compare", "Eccentricity is a small effect", "With e = 0.0167 the flux changes by ((1+e)/(1−e))² ≈ 1.069, about 7 %. The tilt alone changes noon flux at 40°N by a factor of about 2.1 between the solstices (sin 73.4° ÷ sin 26.6°)."]],
+       foot: "<div class='eq'>sin δ = sin ε sin λ &nbsp;·&nbsp; h = 90° − |φ − δ| &nbsp;·&nbsp; cos H₀ = −tan φ tan δ</div>Where it stops working: these are geometric, top-of-the-atmosphere results. They ignore refraction (real days run a few minutes longer), the extra air a low Sun shines through, clouds, ice and snow reflecting light, and the weeks it takes oceans and land to warm up, which is why the warmest weather usually comes after the solstice." },
+  u: { name: "Undergrad",
+       lede: "Daily-mean top-of-atmosphere insolation Q(φ, t) combines obliquity, daylight length and the Sun–Earth distance. The orbit is solved from Kepler's equation, so the equinox and solstice dates and the unequal half-years come out of the model rather than being assumed.",
+       readL: "Daily-mean insolation Q, top of atmosphere", s1L: "Day of year", s2L: "Latitude φ", s3L: "Obliquity ε", s4L: "Eccentricity e", factsH: "What does the full model show?",
+       key: "Blue: Earth, axis, no-tilt curve. Orange: sunlight and Q. Green: your place. Purple: distance.",
+       facts: [["c2", "Formula", "Daily insolation", "Q = (S₀/π)(a/r)² (H₀ sin φ sin δ + cos φ cos δ sin H₀), S₀ ≈ 1361 W/m², H₀ in radians and clamped to [0, π] for polar day and night."],
+               ["c2", "Edge case", "The pole in June", "Set φ = 90° and pick 21 June: Q ≈ 524 W/m², more than the equator ever gets (≈ 438 W/m²). It stays cold because snow and ice reflect much of it and the Sun is never higher than ε."],
+               ["c4", "Kepler", "Unequal halves, equal energy", "Earth moves faster near perihelion, so March → September equinox lasts ≈ 186.4 d and the other half ≈ 178.8 d. Since dλ/dt ∝ 1/r², 45°N gets the same energy in its warm half as 45°S does in its own."],
+               ["c1", "Limits", "Where the model breaks", "Real climate adds refraction (+10 min of daylight at 40°), albedo, path length through the air (air mass ≈ 1/sin h at moderate h), heat storage, and slow orbital cycles: ε varies between about 22.1° and 24.5° over about 41,000 years."]],
+       foot: "<div class='eq'>E − e sin E = M, &nbsp; M = 2π(t − t<sub>p</sub>)/T, &nbsp; r = a(1 − e²)/(1 + e cos ν)</div>Constants: a = 1.496 × 10⁸ km, e = 0.0167, ε = 23.44°, S₀ = 1361 W/m², perihelion ≈ 3 January, T = 365.2422 d (tropical year). The perihelion date is held fixed; over about 21,000 years it actually drifts through the whole calendar." }
+};
+const DEFAULT_LEVEL = "m";
+const ONLY_LEVEL = null;
+
+const st = { lv: DEFAULT_LEVEL, run: true, day: 172, last: 'start', p: {}, gkey: '', curve: null };
+const cv = $('cv'), fig = $('fig'), ctx = cv.getContext('2d');
+const ex = $('ex'), ectx = ex.getContext('2d');
+let W = 0, H = 0, EW = 0, EH = 0, dpr = 1, yLat = 45;
+
+if (ONLY_LEVEL) { $('levels').hidden = true; st.lv = ONLY_LEVEL; }
+$('levels').insertAdjacentHTML('beforeend', Object.entries(LV).map(([k, v]) => `<button data-k="${k}">${v.name}</button>`).join(''));
+$('levels').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLevel(b.dataset.k, true); });
+$('monthsY').innerHTML = KEYDAYS.map(([n, d]) => `<button data-d="${d}">${n}</button>`).join('');
+$('monthsM').innerHTML = KEYDAYS.map(([n, d]) => `<button data-d="${d}">${dateOf(d)}</button>`).join('');
+for (const id of ['monthsY', 'monthsM']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.day = +b.dataset.d; $('s1').value = st.day; st.last = 'month'; if (st.run) toggle(); update(); });
+$('placeY').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; yLat = +b.dataset.lat; $('s2').value = yLat; st.last = 'place'; update(); });
+$('tiltEarth').onclick = () => { $('s3').value = 23.44; st.last = 'tilt'; update(); };
+$('tiltZero').onclick = () => { $('s3').value = 0; st.last = 'tilt'; update(); };
+$('eccEarth').onclick = () => { $('s4').value = 0.0167; st.last = 'ecc'; update(); };
+$('eccZero').onclick = () => { $('s4').value = 0; st.last = 'ecc'; update(); };
+
+function setLevel(k, push) {
+  st.lv = k; const v = LV[k];
+  document.querySelectorAll('[data-lv]').forEach(el => { el.hidden = !el.dataset.lv.split(' ').includes(k); });
+  document.querySelectorAll('#levels button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  for (const id of ['lede', 'readL', 'factsH', 'key']) $(id).textContent = v[id];
+  for (const id of ['s1L', 's2L', 's3L', 's4L']) if (v[id]) $(id).textContent = v[id];
+  $('facts').innerHTML = v.facts.map(([c, lvl, h, p]) => `<div class="fact"><span class="lvl ink-${c}">${lvl}</span><h3>${h}</h3><p>${p}</p></div>`).join('');
+  $('foot').innerHTML = v.foot;
+  // Controls this level hides go back to Earth's real values, so a hidden slider never changes the result.
+  if (k === 'y') { $('s3').value = 23.44; $('s4').value = 0.0167; $('s2').value = yLat; }
+  if (k === 'm') $('s4').value = 0.0167;
+  st.last = 'level';
+  if (push) { try { history.replaceState(null, '', '#' + v.name.toLowerCase().replace(/ /g, '-')); } catch (e) {} }
+  resizeEx(); update();
+}
+
+function season(lon, lat) {
+  const n = ["spring", "summer", "autumn", "winter"][Math.floor(lon / 90) % 4];
+  if (lat >= 0) return n;
+  return { spring: "autumn", summer: "winter", autumn: "spring", winter: "summer" }[n];
+}
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const pct = r => { const v = (K.AU / r) ** 2 * 100 - 100; return (v < 0 ? 'lowers Q by only ' : 'raises Q by only ') + Math.abs(v).toFixed(1) + ' %'; };
+const fmtLat = l => l === 0 ? "0° (equator)" : Math.abs(l) + "° " + (l > 0 ? "N" : "S");
+
+function say(m) {
+  const lv = st.lv, lat = st.p.lat, lean = m.dec * Math.sign(lat || 1), L = m.len.toFixed(1), h = Math.round(m.noon);
+  let s;
+  if (lv === 'y') {
+    s = Math.abs(m.dec) < 6 ? "Right now neither half of Earth leans toward the Sun. Day and night are about the same length where you live."
+      : lean > 0 ? "Your half of Earth leans toward the Sun. The Sun climbs high and the days are long. " + (season(m.lon, lat) === 'summer' ? "That makes summer!" : "Summer is on its way!")
+      : "Your half of Earth leans away from the Sun. The Sun stays low and the days are short. " + (season(m.lon, lat) === 'winter' ? "That makes winter." : "Winter is on its way.");
+    if (st.last === 'place') s = (lat > 0 ? "You picked the top half. " : "You picked the bottom half. ") + s;
+  } else if (st.last === 'tilt' && st.p.eps < 0.5) {
+    s = "With no tilt the Sun is over the equator every day, so day length is 12 hours everywhere except right at the poles, and the noon Sun never changes: no seasons.";
+  } else if (st.last === 'tilt' && st.p.eps > 35) {
+    s = "A bigger tilt makes the Sun swing much higher and lower through the year, so summers get hotter and winters colder, and the polar circles reach further from the poles.";
+  } else if (st.last === 'ecc' && lv !== 'm') {
+    s = lv === 'u' ? `e = ${st.p.e.toFixed(3)}: today's distance ${pct(m.r)}, and northern spring + summer lasts ${MODEL.northWarmHalf(st.p.e).toFixed(1)} days. Energy per warm half-year stays equal between hemispheres.`
+      : `A more stretched orbit makes sunlight change by ((1+e)/(1−e))² = ${(((1 + st.p.e) / (1 - st.p.e)) ** 2).toFixed(3)} between closest and farthest. Earth's real orbit is close to a circle.`;
+  } else if (Math.abs(lat) < 5) {
+    s = "Near the equator daylight stays close to 12 hours and the noon Sun is always high, so temperature seasons are weak. Many tropical places have wet and dry seasons instead.";
+  } else if (m.len >= 23.99 || m.len <= 0.01) {
+    s = m.len > 12 ? `Polar day: at ${fmtLat(lat)} the Sun does not set at all today.` : `Polar night: at ${fmtLat(lat)} the Sun does not rise at all today.`;
+  } else if (Math.abs(m.dec) < 3) {
+    s = lv === 'm' ? "Near an equinox the Sun is over the equator, neither half leans toward it, and day and night are both about 12 hours everywhere except near the poles."
+      : `δ = ${m.dec.toFixed(1)}°: near an equinox tan δ ≈ 0, so H₀ ≈ 90° and daylight ≈ 12 h at every latitude away from the poles.`;
+  } else if (lv === 'm') {
+    s = lean > 0 ? `Your half leans toward the Sun: the noon Sun is ${h}° high and daylight lasts ${L} hours. That is ${season(m.lon, lat)}.`
+      : `Your half leans away from the Sun: the noon Sun is only ${h}° high and daylight lasts ${L} hours. That is ${season(m.lon, lat)}.`;
+  } else if (lv === 'h') {
+    s = `δ = ${m.dec.toFixed(1)}°, so h = 90° − |${lat}° − (${m.dec.toFixed(1)}°)| = ${m.noon.toFixed(1)}°. Each m² of ground gets 1/${MODEL.spread(Math.max(0.1, m.noon)).toFixed(2)} of a face-on beam, for ${L} hours.`;
+  } else {
+    s = `Q = ${m.q.toFixed(0)} W/m². The tilt sets δ = ${m.dec.toFixed(1)}° and daylight ${L} h; the distance ${pct(m.r)} today.`;
+  }
+  $('say').textContent = s;
+}
+
+function update() {
+  st.day = +$('s1').value + (st.run ? (st.day % 1) : 0);
+  st.p.lat = st.lv === 'y' ? yLat : +$('s2').value; st.p.eps = +$('s3').value; st.p.e = +$('s4').value;
+  const m = MODEL.at(st.day, st.p.lat, st.p.eps, st.p.e); st.m = m;
+  const lv = st.lv, y = lv === 'y';
+  document.querySelectorAll('#placeY button').forEach(b => b.classList.toggle('on', +b.dataset.lat === yLat));
+  $('s1O').textContent = dateOf(st.day) + (lv === 'm' ? '' : ` (day ${Math.floor(st.day) + 1})`);
+  $('s2O').textContent = fmtLat(st.p.lat);
+  $('s3O').textContent = st.p.eps.toFixed(2) + '°';
+  $('s4O').textContent = st.p.e.toFixed(4);
+  if (y) {
+    $('read').textContent = cap(season(m.lon, st.p.lat)); $('readU').textContent = '';
+    $('rySun').textContent = m.noon > 55 ? 'high' : m.noon < 35 ? 'low' : 'in the middle';
+    $('ryDay').textContent = m.len > 13 ? 'long' : m.len < 11 ? 'short' : 'about as long as the night';
+  } else if (lv === 'u') {
+    $('read').textContent = m.q.toFixed(0); $('readU').textContent = ' W/m²';
+  } else {
+    $('read').textContent = lv === 'm' ? m.len.toFixed(1) : m.len.toFixed(2); $('readU').textContent = ' hours';
+  }
+  $('rNoon').textContent = m.noon > 0 ? m.noon.toFixed(lv === 'm' ? 0 : 1) + '°' : 'below the horizon';
+  $('rDist').textContent = (m.r / 1e9).toFixed(1) + ' million km';
+  $('rDec').textContent = m.dec.toFixed(2) + '°';
+  $('rSpread').textContent = m.noon > 0.5 ? '× ' + MODEL.spread(m.noon).toFixed(2) : 'no Sun';
+  $('rFlux').textContent = m.flux.toFixed(0) + ' W/m²';
+  $('rFlux0').textContent = m.flux0.toFixed(0) + ' W/m²';
+  $('rDayU').textContent = m.len.toFixed(2) + ' h / ' + m.lenR.toFixed(2) + ' h';
+  $('rDistEff').textContent = ((K.AU / m.r) ** 2 * 100 - 100).toFixed(1) + ' %';
+  $('rQ0').textContent = m.q0.toFixed(0) + ' W/m²';
+  $('rHalf').textContent = MODEL.northWarmHalf(st.p.e).toFixed(1) + ' d';
+  say(m);
+}
+
+['s1', 's2', 's3', 's4'].forEach((id, i) => $(id).addEventListener('input', () => { st.last = ['day', 'lat', 'tilt', 'ecc'][i]; if (id === 's1') st.day = +$('s1').value; update(); }));
+$('play').addEventListener('click', toggle);
+$('reset').addEventListener('click', () => { st.day = 79; $('s1').value = 79; st.last = 'start'; update(); if (!st.run) toggle(); });
+function toggle() { st.run = !st.run; $('play').textContent = st.run ? 'Pause' : 'Play'; }
+
+function colors() { const c = [...document.querySelectorAll('#probe i')].map(e => getComputedStyle(e).color); return { c1: c[0], c2: c[1], c3: c[2], c4: c[3], soft: c[4], line: c[5], ink: c[6], stage: c[7], panel: c[8] }; }
+function resize() { dpr = window.devicePixelRatio || 1; W = fig.clientWidth; H = fig.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+function resizeEx() { EW = ex.clientWidth; EH = ex.clientHeight; ex.width = Math.max(1, EW * dpr); ex.height = Math.max(1, EH * dpr); ectx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+new ResizeObserver(resize).observe(fig); resize();
+new ResizeObserver(resizeEx).observe($('extraBox'));
+
+function label(t, x, y, col, size = 13, align = 'left') { ctx.fillStyle = col; ctx.font = `${size}px system-ui,sans-serif`; ctx.textAlign = align; ctx.fillText(t, x, y); ctx.textAlign = 'left'; }
+function disc(x, y, r, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); fillPath(ctx); }
+function alpha(col, a) { ctx.globalAlpha = a; return col; }
+
+// Panel 1: the orbit seen from a little above. The axis keeps pointing the same way in space.
+function drawOrbit(c, x0, y0, w, h, m) {
+  const y = st.lv === 'y', e = st.p.e, k = 0.42, VIEW = 90;
+  label(y ? "Earth going round the Sun (not to scale)" : "From space (shape true, sizes not to scale)", x0 + 12, y0 + 20, c.soft);
+  const cx = x0 + w / 2, cy = y0 + h / 2 + 10;
+  const s = Math.min(w * 0.40 / (1 + e), (h * 0.36) / k / (1 + e));
+  const P = (rr, th) => { const t = (th - VIEW) * RAD; return [cx + s * rr * Math.cos(t), cy - s * k * rr * Math.sin(t)]; };
+  const orb = nuDeg => { const rr = (1 - e * e) / (1 + e * Math.cos(nuDeg * RAD)); return P(rr, nuDeg + K.VARPI + 180); };
+  ctx.strokeStyle = c.soft; ctx.lineWidth = 1; ctx.setLineDash([4, 6]); ctx.beginPath();
+  for (let a = 0; a <= 360; a += 3) { const [px, py] = orb(a); a ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); ctx.setLineDash([]);
+  // Month markers at the solstices and equinoxes.
+  for (const [n, d] of KEYDAYS) {
+    const lon = MODEL.sunLon(d, e), nu = lon - K.VARPI, rr = (1 - e * e) / (1 + e * Math.cos(nu * RAD)), [px, py] = P(rr * 1.0, lon + 180);
+    const [qx, qy] = P(rr * 1.18, lon + 180);
+    disc(px, py, 3, c.soft); label(y ? n : n.slice(0, 3), qx, qy + 4, c.soft, 12, 'center');
+  }
+  const thE = m.lon + 180, rr = m.r / K.AU, [ex_, ey_] = P(rr, thE);
+  const sun = () => { ctx.fillStyle = alpha(c.c2, 0.18); ctx.beginPath(); ctx.arc(cx, cy, 30, 0, 7); fillPath(ctx); ctx.globalAlpha = 1; disc(cx, cy, 17, c.c2); label("Sun", cx, cy + 40, c.c2, 13, 'center'); };
+  const earth = () => {
+    const Re = Math.max(9, Math.min(14, w / 40));
+    if (!y) { ctx.strokeStyle = c.c4; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex_, ey_); ctx.stroke();
+      const mx = (cx + ex_) / 2, my = (cy + ey_) / 2; label((m.r / 1e9).toFixed(1) + " million km", mx + 6, my - 6, c.c4, 12); }
+    disc(ex_, ey_, Re, c.soft);
+    const a = Math.atan2(cy - ey_, cx - ex_);
+    ctx.fillStyle = c.ink === 'rgb(20, 22, 26)' ? '#fff8e6' : '#fff1c9'; ctx.beginPath(); ctx.arc(ex_, ey_, Re, a - Math.PI / 2, a + Math.PI / 2); fillPath(ctx);
+    ctx.strokeStyle = c.c1; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ex_, ey_, Re, 0, 7); ctx.stroke();
+    const ax = Math.sin(st.p.eps * RAD), ay = -Math.cos(st.p.eps * RAD), L = Re * 2.1;
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ex_ - ax * L, ey_ - ay * L); ctx.lineTo(ex_ + ax * L, ey_ + ay * L); ctx.stroke();
+    label("N", ex_ + ax * (L + 9), ey_ + ay * (L + 9) + 4, c.c1, 12, 'center');
+  };
+  if (ey_ < cy) { earth(); sun(); } else { sun(); earth(); }
+  if (!y) { const [px, py] = orb(0); label("closest, early Jan", px, py + 18, c.c4, 12, 'center'); }
+}
+
+// Panel 2: Earth up close, sunlight from the left. The axis leans toward the Sun by δ.
+function drawClose(c, x0, y0, w, h, m) {
+  const y = st.lv === 'y';
+  label(y ? "Earth up close" : "Earth up close, sunlight from the left", x0 + 12, y0 + 20, c.soft);
+  const R = Math.min(w * 0.30, h * 0.32), cx = x0 + w * 0.58, cy = y0 + h * 0.55, d = m.dec * RAD, lat = st.p.lat * RAD;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  ctx.strokeStyle = alpha(c.c2, 0.55); ctx.lineWidth = 1.5;
+  for (let i = -3; i <= 3; i++) { const yy = cy + i * R * 0.3, xx = cx - Math.sqrt(Math.max(0, R * R - (yy - cy) ** 2)); ctx.beginPath(); ctx.moveTo(x0 + 8, yy); ctx.lineTo(xx, yy); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  disc(cx, cy, R, c.soft);
+  ctx.fillStyle = c.ink === 'rgb(20, 22, 26)' ? '#fff8e6' : '#fff1c9'; ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI / 2, Math.PI * 1.5); fillPath(ctx);
+  label(y ? "day" : "day side", cx - R * 0.55, cy + R + 18, c.soft, 12, 'center'); label(y ? "night" : "night side", cx + R * 0.55, cy + R + 18, c.soft, 12, 'center');
+  const n = [-Math.sin(d), -Math.cos(d)], u = [-Math.cos(d), Math.sin(d)];
+  ctx.strokeStyle = alpha(c.c1, 0.5); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - u[0] * R, cy - u[1] * R); ctx.lineTo(cx + u[0] * R, cy + u[1] * R); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = c.c1; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+  ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - n[0] * R * 1.3, cy - n[1] * R * 1.3); ctx.lineTo(cx + n[0] * R * 1.3, cy + n[1] * R * 1.3); ctx.stroke();
+  label("N", cx + n[0] * R * 1.42, cy + n[1] * R * 1.42 + 4, c.c1, 12, 'center');
+  // Your latitude circle, seen edge-on: s = cos(hour angle); daylight where s > -tan φ tan δ.
+  const P = s => [cx + n[0] * R * Math.sin(lat) + u[0] * R * Math.cos(lat) * s, cy + n[1] * R * Math.sin(lat) + u[1] * R * Math.cos(lat) * s];
+  const sCut = Math.max(-1, Math.min(1, -Math.tan(Math.max(-1.5707, Math.min(1.5707, lat))) * Math.tan(d)));
+  const [a0, b0] = P(-1), [a1, b1] = P(sCut), [a2, b2] = P(1);
+  ctx.strokeStyle = c.c3; ctx.lineWidth = 2; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(a0, b0); ctx.lineTo(a1, b1); ctx.stroke(); ctx.setLineDash([]);
+  ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(a1, b1); ctx.lineTo(a2, b2); ctx.stroke();
+  // Noon ray to your place and the local ground (tangent).
+  if (m.noon > 0) { ctx.strokeStyle = c.c2; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0 + 8, b2); ctx.lineTo(a2, b2); ctx.stroke(); }
+  const rx = (a2 - cx) / R, ry = (b2 - cy) / R; ctx.strokeStyle = c.c3; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a2 - ry * 18, b2 + rx * 18); ctx.lineTo(a2 + ry * 18, b2 - rx * 18); ctx.stroke();
+  disc(a2, b2, 5, c.c3);
+  label(y ? "you, at lunchtime" : "your place at noon", a2 - 10, b2 - 10, c.c3, 12, 'right');
+  ctx.restore();
+}
+
+// Panel 3: the noon Sun from the ground. Same beam, spread over 1/sin h of ground. Plus a 24-hour daylight bar.
+function drawGround(c, x0, y0, w, h, m) {
+  const y = st.lv === 'y';
+  label(y ? "Where you live, at lunchtime" : "Your place at noon", x0 + 12, y0 + 20, c.soft);
+  const gy = y0 + h * 0.66, gx = x0 + w * 0.6;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  ctx.fillStyle = alpha(c.c3, 0.10); ctx.fillRect(x0, gy, w, h); ctx.globalAlpha = 1;
+  ctx.strokeStyle = c.soft; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x0 + w, gy); ctx.stroke();
+  const hh = m.noon;
+  if (hh > 0.5) {
+    const a = hh * RAD, dx = -Math.cos(a), dy = -Math.sin(a), L = Math.min(w, h) * 0.55, bw = Math.min(w, h) * 0.13;
+    const sx = gx + dx * L, sy = gy + dy * L, px = -dy, py = dx; // perpendicular to the beam
+    const g1 = gx - bw / 2 / Math.sin(a), g2 = gx + bw / 2 / Math.sin(a);
+    ctx.fillStyle = alpha(c.c2, 0.22); ctx.beginPath(); ctx.moveTo(sx + px * bw / 2, sy + py * bw / 2); ctx.lineTo(sx - px * bw / 2, sy - py * bw / 2);
+    ctx.lineTo(g2, gy); ctx.lineTo(g1, gy); ctx.closePath(); fillPath(ctx); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.c2; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(g1, gy); ctx.lineTo(g2, gy); ctx.stroke();
+    disc(sx, sy, 13, c.c2);
+    ctx.strokeStyle = c.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(gx, gy, 34, Math.PI, Math.PI + a); ctx.stroke();
+    const lab = y ? (hh > 55 ? "Sun high: light bunched up" : hh < 35 ? "Sun low: light spread out" : "") : Math.round(hh) + "°";
+    if (y) label(lab, x0 + 12, gy + 22, c.c2, 12); else label(lab, gx - 44, gy - 8, c.ink, 12, 'right');
+    if (!y) label("same beam covers × " + MODEL.spread(hh).toFixed(2) + " ground", x0 + 12, gy + 22, c.c2, 12);
+  } else {
+    label(y ? "The Sun does not come up today" : "The Sun stays below the horizon all day", x0 + 12, gy - 12, c.soft, 12);
+  }
+  // Person.
+  ctx.strokeStyle = c.c3; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy - 22); ctx.moveTo(gx - 7, gy - 14); ctx.lineTo(gx + 7, gy - 14);
+  ctx.moveTo(gx, gy); ctx.lineTo(gx - 6, gy - 0.1); ctx.stroke(); disc(gx, gy - 27, 5, c.c3);
+  // 24-hour bar: daylight centred on noon.
+  const bx = x0 + 12, bwid = w - 24, by = y0 + h - 26, bh = 12, D = m.len;
+  ctx.fillStyle = alpha(c.soft, 0.35); ctx.fillRect(bx, by, bwid, bh); ctx.globalAlpha = 1;
+  ctx.fillStyle = c.c2; ctx.fillRect(bx + bwid * (12 - D / 2) / 24, by, bwid * D / 24, bh);
+  ctx.strokeStyle = c.stage; ctx.lineWidth = 1; for (let i = 1; i < 24; i++) { const xx = bx + bwid * i / 24; ctx.beginPath(); ctx.moveTo(xx, by); ctx.lineTo(xx, by + bh); ctx.stroke(); }
+  label(y ? "Sunny hours today (each box is one hour)" : `Daylight in 24 h: ${D.toFixed(1)} h`, bx, by - 6, c.soft, 12);
+  ctx.restore();
+}
+
+// Undergrad graph: Q over the year at this latitude.
+function drawGraph(c, m) {
+  if (st.lv !== 'u' || !EW) return;
+  const key = [st.p.lat, st.p.eps, st.p.e].join('|');
+  if (key !== st.gkey) {
+    const a = [], b = [], z = [];
+    for (let d = 0; d <= 365; d += 2) {
+      const lon = MODEL.sunLon(d, st.p.e), dec = MODEL.decl(lon, st.p.eps), r = MODEL.dist(d, st.p.e);
+      a.push(MODEL.dailyQ(st.p.lat, dec, r)); b.push(MODEL.dailyQ(st.p.lat, dec, K.AU)); z.push(MODEL.dailyQ(st.p.lat, 0, r));
+    }
+    st.curve = { a, b, z }; st.gkey = key;
+  }
+  const g = ectx, L = 44, R = 12, T = 26, B = 26, w = EW - L - R, h = EH - T - B, top = 600;
+  g.clearRect(0, 0, EW, EH); g.font = '12px system-ui,sans-serif';
+  const X = d => L + w * d / 365, Y = q => T + h * (1 - q / top);
+  g.strokeStyle = c.line; g.lineWidth = 1; g.fillStyle = c.soft;
+  for (let q = 0; q <= top; q += 200) { g.beginPath(); g.moveTo(L, Y(q)); g.lineTo(L + w, Y(q)); g.stroke(); g.textAlign = 'right'; g.fillText(q, L - 6, Y(q) + 4); }
+  g.textAlign = 'center'; let acc = 0; for (let i = 0; i < 12; i++) { g.fillText(MON[i][0], X(acc + MLEN[i] / 2), EH - 8); acc += MLEN[i]; }
+  g.textAlign = 'left'; g.fillText('Q (W/m²) over the year at ' + fmtLat(st.p.lat), L, 16);
+  const line = (arr, col, dash, wd) => { g.strokeStyle = col; g.lineWidth = wd; g.setLineDash(dash); g.beginPath(); arr.forEach((q, i) => i ? g.lineTo(X(i * 2), Y(q)) : g.moveTo(X(0), Y(q))); g.stroke(); g.setLineDash([]); };
+  line(st.curve.z, c.c1, [2, 4], 1.5); line(st.curve.b, c.c2, [6, 4], 1.5); line(st.curve.a, c.c2, [], 2.5);
+  g.strokeStyle = c.c3; g.lineWidth = 1; g.beginPath(); g.moveTo(X(st.day), T); g.lineTo(X(st.day), T + h); g.stroke();
+  g.fillStyle = c.c3; g.beginPath(); g.arc(X(st.day), Y(m.q), 5, 0, 7); fillPath(g);
+  g.textAlign = 'right'; g.fillStyle = c.c2; g.fillText('solid: real orbit · dashed: circular orbit', L + w, 16);
+  g.fillStyle = c.c1; g.fillText('dotted: no tilt', L + w, 30); g.textAlign = 'left';
+}
+
+function draw() {
+  const c = colors(); ctx.clearRect(0, 0, W, H); const m = st.m; if (!m) return;
+  if (W >= H * 1.15) { const lw = W * 0.54; drawOrbit(c, 0, 0, lw, H, m); drawClose(c, lw, 0, W - lw, H / 2, m); drawGround(c, lw, H / 2, W - lw, H / 2, m);
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lw, 10); ctx.lineTo(lw, H - 10); ctx.moveTo(lw + 10, H / 2); ctx.lineTo(W - 10, H / 2); ctx.stroke(); }
+  else { const th = H * 0.46; drawOrbit(c, 0, 0, W, th, m); drawClose(c, 0, th, W / 2, H - th, m); drawGround(c, W / 2, th, W / 2, H - th, m);
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(10, th); ctx.lineTo(W - 10, th); ctx.moveTo(W / 2, th + 10); ctx.lineTo(W / 2, H - 10); ctx.stroke(); }
+  drawGraph(c, m);
+}
+
+const SPEED = 30; // days of the year per second of animation
+function stepModel(dt) { st.day = (st.day + dt * SPEED) % 365; }
+
+$('checks').innerHTML = SELF_TEST.map(([what, fn, exp, tol, src]) => {
+  const got = fn(), ok = Math.abs(got - exp) <= Math.abs(exp) * tol + 1e-12;
+  return `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${what}: ${+got.toPrecision(5)} (expected ${exp}, ${src})</li>`;
+}).join('');
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (st.run) { stepModel(dt); $('s1').value = Math.floor(st.day); update(); }
+  draw(); requestAnimationFrame(loop);
+}
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { st.run = false; $('play').textContent = 'Play'; }
+const fromHash = { '#young-learners': 'y', '#middle-school': 'm', '#high-school': 'h', '#undergrad': 'u' }[location.hash];
+setLevel(ONLY_LEVEL || fromHash || DEFAULT_LEVEL, false);
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

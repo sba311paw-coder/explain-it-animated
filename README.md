@@ -56,11 +56,13 @@ Upload the folder through the Skills API (`/v1/skills`) and use it with the code
 
 ## Examples
 
-The `examples` folder has three pages the skill made. Download one and double-click it:
+The `examples` folder has five pages the skill made. Download one and double-click it:
 
 - `pendulum.html`: a simulation with sliders for string length, gravity, starting angle and the weight of the bob.
 - `how-a-computer-works.html`: a step-by-step tour of a computer adding two numbers.
 - `photosynthesis.html`: a tour that zooms from a leaf into a chloroplast, plus a leaf lab with light and carbon dioxide sliders.
+- `seasons.html`: why we have seasons, with Earth's tilt, the Sun's height at noon and the hours of daylight for any date and latitude.
+- `sound.html`: how sound travels, with sliders for pitch and loudness and a view of the air moving as a wave.
 
 ## Folder layout
 
